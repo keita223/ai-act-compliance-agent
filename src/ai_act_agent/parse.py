@@ -233,10 +233,12 @@ def parse_annexes(html: bytes) -> list[Annex]:
 
 
 def write_json(data: list[Article] | list[Annex], path: Path) -> None:
-    """Write data to path as readable UTF-8 JSON."""
+    """Write data to path as readable UTF-8 JSON with LF line endings."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",  # same bytes on Windows and Linux
     )
 
 
