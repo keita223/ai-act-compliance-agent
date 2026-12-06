@@ -1,0 +1,14 @@
+[
+  {
+    "file": "ai_act_consolidated_2026-07-27.html",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727",
+    "sha256": "738b98c0b7066e9acddc9e9e01c05c0d1e50f97b637dffd6a1711267f77a4a1d",
+    "downloaded_at": "2026-12-06T22:53:27.858570+00:00"
+  },
+  {
+    "file": "ai_act_original_2024.html",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689",
+    "sha256": "7486cb488c41af5209df70ba0ce19de71d9bcf8e80f1372d186d250e8a8a3646",
+    "downloaded_at": "2026-12-06T22:53:28.967271+00:00"
+  }
+]
