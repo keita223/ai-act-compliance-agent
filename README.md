@@ -59,6 +59,9 @@ uv run pre-commit run --all-files  # run every pre-commit check
 
 ```
 ai-act-compliance-agent/
+├── data/
+│   ├── raw/            # official EUR-Lex HTML + manifest (URL, SHA-256, date)
+│   └── processed/      # articles and annexes as JSON
 ├── src/ai_act_agent/   # application package
 ├── tests/              # pytest tests
 ├── .env.example        # template for local secrets
@@ -67,10 +70,24 @@ ai-act-compliance-agent/
 └── uv.lock             # exact dependency versions
 ```
 
+## Data source
+
+The AI Act text comes from [EUR-Lex](https://eur-lex.europa.eu/), © European Union.
+
+- **Main text:** the consolidated version of 27 July 2026, which includes the amendments of Regulation (EU) 2026/1744. EUR-Lex states that consolidated versions are a documentation tool with no legal effect; only the texts published in the Official Journal are authentic.
+- **Also kept:** the original text published in the Official Journal in 2024, for future version comparisons.
+
+```bash
+uv run python -m ai_act_agent.download  # download the raw HTML into data/raw/
+uv run python -m ai_act_agent.parse     # write articles and annexes to data/processed/
+```
+
+The parsed data contains 119 articles (with numbered paragraphs) and 14 annexes (with numbered points).
+
 ## Roadmap
 
 - [x] Project setup: uv, `src` layout, pytest, ruff, pre-commit, secrets handling
-- [ ] AI Act data: download the official text and split it by article and annex
+- [x] AI Act data: download the official text and split it by article and annex
 - [ ] Retrieval: embeddings, vector index, search evaluation
 - [ ] MCP server exposing the tools
 - [ ] LangGraph multi-agent pipeline
