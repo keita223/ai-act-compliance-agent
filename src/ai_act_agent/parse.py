@@ -10,9 +10,22 @@ from bs4 import BeautifulSoup, Tag
 TEXT_VERSION = "2026-07-27"
 RAW_FILE = Path("data/raw/ai_act_consolidated_2026-07-27.html")
 OUTPUT_FILE = Path("data/processed/ai_act_articles.json")
+ANNEXES_OUTPUT_FILE = Path("data/processed/ai_act_annexes.json")
 
 # Matches article ids such as "art_5" or "art_4a", but not "art_5.tit_1"
 ARTICLE_ID = re.compile(r"^art_\d+[a-z]?$")
+
+# Matches annex ids such as "anx_III"
+ANNEX_ID = re.compile(r"^anx_[IVX]+$")
+
+# Matches the number at the start of an annex point, e.g. "4." in "4. Employment"
+POINT_NUMBER = re.compile(r"^(\d+)\.(?:\s|$)")
+
+# Annex blocks holding the annex number and title, not its content
+ANNEX_HEADING_CLASSES = {"title-annex-1", "title-annex-2"}
+
+# Section headings inside an annex, e.g. "Section A — ..." or "1. Introduction"
+SECTION_HEADING_CLASS = "title-gr-seq-level-1"
 
 # Matches paragraph numbers such as "1." or "1a.", but not quoted ones like "‘12."
 # (those belong to text quoted from another regulation)
@@ -36,6 +49,27 @@ class Article(TypedDict):
     title: str
     version: str
     paragraphs: list[Paragraph]
+
+
+class AnnexPoint(TypedDict):
+    """One point of an annex, e.g. Annex III, point 4.
+
+    section is the heading of the section the point belongs to (e.g.
+    "Section B ..."), or None. number is None for unnumbered text.
+    """
+
+    section: str | None
+    number: str | None
+    text: str
+
+
+class Annex(TypedDict):
+    """One annex of the AI Act. title is None if the annex has no title."""
+
+    number: str
+    title: str | None
+    version: str
+    points: list[AnnexPoint]
 
 
 def clean_text(text: str) -> str:
@@ -120,14 +154,103 @@ def parse_articles(html: bytes) -> list[Article]:
     return [parse_article(article) for article in articles]
 
 
-def main() -> None:
-    """Parse the consolidated text and write the articles to a JSON file."""
-    articles = parse_articles(RAW_FILE.read_bytes())
-    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_FILE.write_text(
-        json.dumps(articles, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+def point_number(block: Tag) -> str | None:
+    """Return the number of the top-level annex point that starts with this block.
+
+    Numbered points appear either as a list item whose first column holds "4."
+    or as a block whose text starts with "4. ". Sub-points such as "3.1." or
+    "(a)" do not start a new point.
+    """
+    first_column = block.find("div", class_="grid-list-column-1", recursive=False)
+    if first_column is not None:
+        text = clean_text(first_column.get_text(" "))
+    else:
+        text = clean_text(block.get_text(" "))
+    match = POINT_NUMBER.match(text)
+    return match.group(1) if match else None
+
+
+def parse_annex_points(annex: Tag) -> list[AnnexPoint]:
+    """Split an annex into its points, in the order of the text.
+
+    Works like parse_paragraphs: a numbered block starts a new point and the
+    following blocks are added to it. An unnumbered section heading starts a
+    new section; the points that follow carry its heading.
+    """
+    points: list[AnnexPoint] = []
+    section: str | None = None
+    previous_was_heading = False
+
+    for block in annex.find_all(recursive=False):
+        classes = set(block.get("class", []))
+        if classes & ANNEX_HEADING_CLASSES:
+            continue
+        text = clean_text(block.get_text(" "))
+        if not text:
+            continue
+
+        number = point_number(block)
+        is_heading = SECTION_HEADING_CLASS in classes
+
+        if is_heading and number is None:
+            # Consecutive headings ("Section 1" + its subtitle) form one section
+            section = f"{section} — {text}" if previous_was_heading else text
+            previous_was_heading = True
+            continue
+        previous_was_heading = False
+
+        if number is not None:
+            text = text.removeprefix(f"{number}.").strip()
+            points.append({"section": section, "number": number, "text": text})
+        elif points and points[-1]["section"] == section:
+            points[-1]["text"] += " " + text
+        else:
+            points.append({"section": section, "number": None, "text": text})
+    return points
+
+
+def parse_annex(annex: Tag) -> Annex:
+    """Return the annex's number, title, text version and points."""
+    headings = annex.find_all("p", class_=list(ANNEX_HEADING_CLASSES))
+    number = clean_text(headings[0].get_text(" ")).removeprefix("ANNEX ").strip()
+    # The title is the heading after "ANNEX III", whatever its class
+    title = clean_text(headings[1].get_text(" ")) if len(headings) > 1 else None
+
+    return {
+        "number": number,
+        "title": title,
+        "version": TEXT_VERSION,
+        "points": parse_annex_points(annex),
+    }
+
+
+def parse_annexes(html: bytes) -> list[Annex]:
+    """Return one dictionary per annex, in the order of the text."""
+    soup = BeautifulSoup(html, "html.parser")
+    remove_modification_markers(soup)
+    annexes = soup.find_all("div", id=ANNEX_ID)
+    return [parse_annex(annex) for annex in annexes]
+
+
+def write_json(data: list[Article] | list[Annex], path: Path) -> None:
+    """Write data to path as readable UTF-8 JSON."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
+
+
+def main() -> None:
+    """Parse the consolidated text and write articles and annexes to JSON."""
+    html = RAW_FILE.read_bytes()
+
+    articles = parse_articles(html)
+    write_json(articles, OUTPUT_FILE)
     print(f"Saved {len(articles)} articles to {OUTPUT_FILE}")
+
+    annexes = parse_annexes(html)
+    write_json(annexes, ANNEXES_OUTPUT_FILE)
+    print(f"Saved {len(annexes)} annexes to {ANNEXES_OUTPUT_FILE}")
 
 
 if __name__ == "__main__":

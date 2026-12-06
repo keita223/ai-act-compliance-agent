@@ -4,7 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from ai_act_agent.parse import Article, clean_text, parse_articles
+from ai_act_agent.parse import (
+    Annex,
+    Article,
+    clean_text,
+    parse_annexes,
+    parse_articles,
+)
 
 CONSOLIDATED_FILE = Path("data/raw/ai_act_consolidated_2026-07-27.html")
 
@@ -90,3 +96,49 @@ def test_paragraph_texts_have_no_modification_markers(
 ) -> None:
     for article in articles:
         assert all("▼" not in p["text"] for p in article["paragraphs"])
+
+
+@pytest.fixture(scope="module")
+def annexes() -> list[Annex]:
+    """Parse the annexes of the real consolidated text once."""
+    return parse_annexes(CONSOLIDATED_FILE.read_bytes())
+
+
+def test_finds_all_14_annexes_in_order(annexes: list[Annex]) -> None:
+    expected = ["I", "II", "III", "IV", "V", "VI", "VII"]
+    expected += ["VIII", "IX", "X", "XI", "XII", "XIII", "XIV"]
+    assert [annex["number"] for annex in annexes] == expected
+
+
+def test_annex_iii_lists_the_8_high_risk_areas(annexes: list[Annex]) -> None:
+    by_number = {annex["number"]: annex for annex in annexes}
+    points = {p["number"]: p["text"] for p in by_number["III"]["points"]}
+    assert [n for n in points if n is not None] == [str(i) for i in range(1, 9)]
+    assert points["1"].startswith("Biometrics")
+    assert points["4"].startswith("Employment")
+
+
+def test_annex_i_reflects_the_2026_amendment(annexes: list[Annex]) -> None:
+    by_number = {annex["number"]: annex for annex in annexes}
+    numbers = [p["number"] for p in by_number["I"]["points"]]
+    # Section A, point 1 was deleted and point 21 added by Regulation (EU) 2026/1744
+    assert "1" not in numbers
+    assert "21" in numbers
+
+
+def test_annex_point_numbers_are_unique_within_a_section(
+    annexes: list[Annex],
+) -> None:
+    for annex in annexes:
+        keys = [(p["section"], p["number"]) for p in annex["points"]]
+        assert len(keys) == len(set(keys)), f"Annex {annex['number']}"
+
+
+def test_annex_points_are_not_empty_and_have_no_markers(
+    annexes: list[Annex],
+) -> None:
+    for annex in annexes:
+        assert annex["points"], f"Annex {annex['number']} is empty"
+        for point in annex["points"]:
+            assert point["text"]
+            assert "▼" not in point["text"]
