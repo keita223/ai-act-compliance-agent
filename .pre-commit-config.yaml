@@ -1,5 +1,8 @@
 # Checks that run automatically on every `git commit`.
 # Install the Git hook once per clone with: uv run pre-commit install
+# Raw source files must keep their exact downloaded bytes
+exclude: ^data/raw/
+
 repos:
   # Generic file hygiene checks
   - repo: https://github.com/pre-commit/pre-commit-hooks
