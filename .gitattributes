@@ -4,3 +4,6 @@
 # Windows-only scripts keep CRLF
 *.bat text eol=crlf
 *.ps1 text eol=crlf
+
+# Raw source files: keep the exact downloaded bytes
+data/raw/** -text
