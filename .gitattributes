@@ -7,3 +7,6 @@
 
 # Raw source files: keep the exact downloaded bytes
 data/raw/** -text
+
+# FAISS index: binary file, never touch line endings
+*.faiss binary
