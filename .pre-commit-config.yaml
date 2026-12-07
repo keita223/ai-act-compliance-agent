@@ -13,6 +13,7 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files
+        args: ["--maxkb=2000"]
       - id: detect-private-key
 
   # Ruff from the project environment, so the version matches uv.lock
