@@ -6,7 +6,7 @@ A multi-agent system that helps analyze whether an AI system complies with the E
 
 ## Status
 
-🚧 **Work in progress.** The project setup is done; the AI Act data pipeline is next. See the [roadmap](#roadmap).
+🚧 **Work in progress.** The AI Act data pipeline and the retrieval layer are done and evaluated; the MCP server is next. See the [roadmap](#roadmap).
 
 ## What it will do
 
@@ -61,7 +61,8 @@ uv run pre-commit run --all-files  # run every pre-commit check
 ai-act-compliance-agent/
 ├── data/
 │   ├── raw/            # official EUR-Lex HTML + manifest (URL, SHA-256, date)
-│   └── processed/      # articles and annexes as JSON
+│   ├── processed/      # articles, annexes, chunks (JSON) and FAISS index
+│   └── eval/           # annotated retrieval questions and results
 ├── src/ai_act_agent/   # application package
 ├── tests/              # pytest tests
 ├── .env.example        # template for local secrets
@@ -84,11 +85,36 @@ uv run python -m ai_act_agent.parse     # write articles and annexes to data/pro
 
 The parsed data contains 119 articles (with numbered paragraphs) and 14 annexes (with numbered points).
 
+## Retrieval
+
+- **Chunks:** one chunk per article paragraph or annex point (734 chunks), with a citable reference such as `Article 6(2)` or `Annex III, point 4`. Long texts are split between sentences (max 250 words).
+- **Embeddings:** [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small) (local, MIT license), so a question in French finds the English text.
+- **Index:** exact FAISS inner-product search (`IndexFlatIP`) on normalized vectors.
+
+```bash
+uv run python -m ai_act_agent.chunking        # write data/processed/ai_act_chunks.json
+uv run python -m ai_act_agent.search          # build the FAISS index
+uv run python -m ai_act_agent.eval_retrieval  # run the retrieval evaluation
+```
+
+### Retrieval evaluation
+
+28 hand-checked questions (14 French, 14 English) describe AI systems in everyday words, e.g. *"software that sorts job applicants' CVs"*. Each one lists the expected article or annex point, with the sentence of the regulation that justifies it ([questions](data/eval/retrieval_questions.json)). A result counts as correct at article level (`Article 5(1)` matches `Article 5`).
+
+| Chunking | Chunks | Hit@1 | Hit@3 | Hit@5 | MRR |
+|---|---|---|---|---|---|
+| **By legal structure** (paragraph / annex point) | 734 | **0.57** | **0.75** | **0.79** | **0.65** |
+| Fixed size (200 words, 50-word overlap) | 386 | 0.46 | 0.54 | 0.71 | 0.54 |
+
+Both methods use the same text and the same model; only the chunking differs. Fixed-size windows that span two articles count as a hit for both, which favours the baseline.
+
+**Limits:** 28 questions is a small sample (one question = 3.6 points), and the questions were written before the results were seen and not changed afterwards. French questions score lower than English ones (Hit@5 0.64 vs 0.93), and misses are mostly vocabulary gaps (a "chatbot" is, in the regulation, an "AI system intended to interact directly with natural persons").
+
 ## Roadmap
 
 - [x] Project setup: uv, `src` layout, pytest, ruff, pre-commit, secrets handling
 - [x] AI Act data: download the official text and split it by article and annex
-- [ ] Retrieval: embeddings, vector index, search evaluation
+- [x] Retrieval: embeddings, vector index, search evaluation
 - [ ] MCP server exposing the tools
 - [ ] LangGraph multi-agent pipeline
 - [ ] Evaluation on annotated cases and citation guardrail
