@@ -1,4 +1,4 @@
-"""MCP server exposing search over the EU AI Act."""
+"""MCP server exposing search and exact lookup over the EU AI Act."""
 
 import argparse
 import json
@@ -14,12 +14,17 @@ from pydantic import Field
 from ai_act_agent.chunking import CHUNKS_FILE, Chunk
 from ai_act_agent.disclaimer import LEGAL_DISCLAIMER
 from ai_act_agent.embeddings import embed_query, load_model
+from ai_act_agent.references import (
+    ReferenceText,
+    build_reference_texts,
+    get_reference_text,
+)
 from ai_act_agent.search import SearchResult, load_index, search
 
 SERVER_INSTRUCTIONS = (
     "Tools to search the EU AI Act (Regulation (EU) 2024/1689, consolidated "
-    "version of 27 July 2026). Always cite the 'reference' field of the results. "
-    + LEGAL_DISCLAIMER
+    "version of 27 July 2026). Always cite the 'reference' field of the results, "
+    "and check every reference you cite with get_article. " + LEGAL_DISCLAIMER
 )
 
 
@@ -29,15 +34,17 @@ class Resources(TypedDict):
     model: Any  # SentenceTransformer (imported lazily, see embeddings.py)
     index: Any  # faiss.Index
     chunks: list[Chunk]
+    texts: dict[str, ReferenceText]  # exact text by reference
 
 
 @asynccontextmanager
 async def load_resources(server: MCPServer) -> AsyncIterator[Resources]:
-    """Load the chunks, the FAISS index and the embedding model once."""
+    """Load the chunks, the reference texts, the FAISS index and the model once."""
     chunks: list[Chunk] = json.loads(CHUNKS_FILE.read_text(encoding="utf-8"))
     index = load_index(chunks)  # raises if the index is stale
     model = load_model()  # slow: done once, at startup
-    yield {"model": model, "index": index, "chunks": chunks}
+    texts = build_reference_texts(chunks)  # fast: a dictionary
+    yield {"model": model, "index": index, "chunks": chunks, "texts": texts}
     # Nothing to close at shutdown: the resources are only in memory.
 
 
@@ -81,6 +88,40 @@ def create_server(lifespan=load_resources) -> MCPServer:
         resources: Resources = ctx.request_context.lifespan_context
         query_vector = embed_query(resources["model"], query)
         return search(query_vector, resources["index"], resources["chunks"], k=k)
+
+    @server.tool()
+    def get_article(
+        reference: Annotated[
+            str,
+            Field(
+                description=(
+                    'An AI Act reference, e.g. "Article 6", "Article 6(2)", '
+                    '"Annex III" or "Annex III, point 4".'
+                )
+            ),
+        ],
+        ctx: Context,
+    ) -> ReferenceText:
+        """Return the exact text of an article, paragraph or annex point of the AI Act.
+
+        Use it to check that a reference exists before citing it, and to read
+        its exact wording. A whole article ("Article 6") returns all its
+        paragraphs, each preceded by its own reference. Accepted formats:
+        "Article 6", "Article 6(2)", "Article 4a", "Annex III",
+        "Annex III, point 4", "Annex XI, Section 2, point 1". Small variations
+        such as "art. 6 (2)" are accepted.
+
+        If the reference does not exist in the regulation, the tool returns
+        an error: never cite such a reference.
+        """
+        resources: Resources = ctx.request_context.lifespan_context
+        try:
+            return get_reference_text(reference, resources["texts"])
+        except KeyError as error:
+            raise ToolError(
+                f'"{error.args[0]}" does not exist in the AI Act. Expected formats: '
+                '"Article 6", "Article 6(2)", "Annex III", "Annex III, point 4".'
+            ) from error
 
     return server
 

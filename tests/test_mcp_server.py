@@ -7,11 +7,22 @@ import numpy as np
 from mcp import Client
 
 from ai_act_agent.mcp_server import create_server
+from ai_act_agent.references import build_reference_texts
 from ai_act_agent.search import build_index
 
 CHUNKS = [
-    {"id": "a", "reference": "Article 5(1)", "text": "Prohibited", "version": "test"},
-    {"id": "b", "reference": "Article 50(1)", "text": "Chatbots", "version": "test"},
+    {
+        "id": "art_5_par_1",
+        "reference": "Article 5(1)",
+        "text": "Article 5(1) — Prohibited AI practices\nThe following practices...",
+        "version": "test",
+    },
+    {
+        "id": "art_50_par_1",
+        "reference": "Article 50(1)",
+        "text": "Article 50(1) — Transparency obligations\nProviders shall inform...",
+        "version": "test",
+    },
 ]
 
 
@@ -28,6 +39,7 @@ async def fake_lifespan(server):
         "model": FakeModel(),
         "index": build_index(np.eye(2, dtype=np.float32)),
         "chunks": CHUNKS,
+        "texts": build_reference_texts(CHUNKS),
     }
 
 
@@ -68,3 +80,21 @@ def test_search_tool_rejects_an_empty_query_with_a_clear_message() -> None:
 def test_search_tool_rejects_too_many_results() -> None:
     result = asyncio.run(call("search_ai_act", {"query": "a chatbot", "k": 50}))
     assert result.is_error
+
+
+def test_get_article_returns_the_exact_text() -> None:
+    result = asyncio.run(call("get_article", {"reference": "art. 50 (1)"}))
+
+    assert not result.is_error
+    assert result.structured_content == {
+        "reference": "Article 50(1)",
+        "title": "Transparency obligations",
+        "text": "Providers shall inform...",
+    }
+
+
+def test_get_article_refuses_a_reference_that_does_not_exist() -> None:
+    result = asyncio.run(call("get_article", {"reference": "Article 50(9)"}))
+
+    assert result.is_error
+    assert '"Article 50(9)" does not exist in the AI Act' in result.content[0].text
