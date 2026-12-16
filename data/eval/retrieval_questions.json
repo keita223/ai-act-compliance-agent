@@ -1,0 +1,226 @@
+[
+  {
+    "id": "q01",
+    "language": "fr",
+    "risk_level": "prohibited",
+    "question": "Une application qui donne une note de confiance aux citoyens selon leur comportement sur les réseaux sociaux, et qui sert à leur refuser certains services",
+    "expected": ["Article 5"],
+    "evidence": "Article 5(1)(c): evaluation or classification of natural persons based on their social behaviour (social scoring)"
+  },
+  {
+    "id": "q02",
+    "language": "en",
+    "risk_level": "prohibited",
+    "question": "A talking toy that encourages young children to try dangerous challenges",
+    "expected": ["Article 5"],
+    "evidence": "Article 5(1)(b): exploits vulnerabilities of persons due to their age"
+  },
+  {
+    "id": "q03",
+    "language": "fr",
+    "risk_level": "prohibited",
+    "question": "Une caméra au bureau qui détecte si les employés sont stressés ou de mauvaise humeur",
+    "expected": ["Article 5"],
+    "evidence": "Article 5(1)(f): infer emotions of a natural person in the areas of workplace and education institutions"
+  },
+  {
+    "id": "q04",
+    "language": "en",
+    "risk_level": "prohibited",
+    "question": "A startup that collects millions of face photos from the internet to build a face search engine",
+    "expected": ["Article 5"],
+    "evidence": "Article 5(1)(e): facial recognition databases through the untargeted scraping of facial images from the internet or CCTV footage"
+  },
+  {
+    "id": "q05",
+    "language": "fr",
+    "risk_level": "prohibited",
+    "question": "Un logiciel de police qui prédit si une personne va commettre un crime uniquement à partir de son profil et de sa personnalité",
+    "expected": ["Article 5"],
+    "evidence": "Article 5(1)(d): risk of committing a criminal offence based solely on profiling or personality traits"
+  },
+  {
+    "id": "q06",
+    "language": "en",
+    "risk_level": "prohibited",
+    "question": "An app that creates fake nude pictures of a real person from their ordinary photos, without asking them",
+    "expected": ["Article 5"],
+    "evidence": "Article 5(1)(ba), added by Regulation (EU) 2026/1744: intimate images of an identifiable person without explicit consent"
+  },
+  {
+    "id": "q07",
+    "language": "fr",
+    "risk_level": "prohibited",
+    "question": "Un système de reconnaissance faciale en temps réel utilisé par la police dans la rue",
+    "expected": ["Article 5"],
+    "evidence": "Article 5(1)(h): 'real-time' remote biometric identification in publicly accessible spaces for law enforcement"
+  },
+  {
+    "id": "q08",
+    "language": "en",
+    "risk_level": "prohibited",
+    "question": "A system that looks at people's faces to guess their sexual orientation or political opinions",
+    "expected": ["Article 5"],
+    "evidence": "Article 5(1)(g): biometric categorisation to infer political opinions, sex life or sexual orientation"
+  },
+  {
+    "id": "q09",
+    "language": "fr",
+    "risk_level": "high",
+    "question": "Un logiciel qui trie automatiquement les CV des candidats à un emploi",
+    "expected": ["Annex III, point 4"],
+    "evidence": "Annex III, point 4(a): recruitment or selection, to analyse and filter job applications"
+  },
+  {
+    "id": "q10",
+    "language": "en",
+    "risk_level": "high",
+    "question": "A tool that decides which employees get promoted or fired based on their productivity data",
+    "expected": ["Annex III, point 4"],
+    "evidence": "Annex III, point 4(b): decisions on promotion or termination, monitor and evaluate performance"
+  },
+  {
+    "id": "q11",
+    "language": "fr",
+    "risk_level": "high",
+    "question": "Un algorithme de banque qui calcule le score de crédit d'un client avant d'accorder un prêt",
+    "expected": ["Annex III, point 5"],
+    "evidence": "Annex III, point 5(b): evaluate the creditworthiness of natural persons or establish their credit score"
+  },
+  {
+    "id": "q12",
+    "language": "en",
+    "risk_level": "high",
+    "question": "Software that decides which students are admitted to a university",
+    "expected": ["Annex III, point 3"],
+    "evidence": "Annex III, point 3(a): determine access or admission to educational institutions"
+  },
+  {
+    "id": "q13",
+    "language": "fr",
+    "risk_level": "high",
+    "question": "Un logiciel de surveillance qui détecte si des étudiants trichent pendant un examen en ligne",
+    "expected": ["Annex III, point 3"],
+    "evidence": "Annex III, point 3(d): monitoring and detecting prohibited behaviour of students during tests"
+  },
+  {
+    "id": "q14",
+    "language": "en",
+    "risk_level": "high",
+    "question": "An AI that controls the electricity grid to prevent blackouts",
+    "expected": ["Annex III, point 2"],
+    "evidence": "Annex III, point 2: safety components in the supply of electricity (critical infrastructure)"
+  },
+  {
+    "id": "q15",
+    "language": "fr",
+    "risk_level": "high",
+    "question": "Un outil qui aide les juges à analyser la jurisprudence et à appliquer la loi à une affaire",
+    "expected": ["Annex III, point 8"],
+    "evidence": "Annex III, point 8(a): assist a judicial authority in researching and interpreting facts and the law"
+  },
+  {
+    "id": "q16",
+    "language": "en",
+    "risk_level": "high",
+    "question": "An AI that helps immigration officers process visa and asylum applications",
+    "expected": ["Annex III, point 7"],
+    "evidence": "Annex III, point 7(c): examination of applications for asylum, visa or residence permits"
+  },
+  {
+    "id": "q17",
+    "language": "fr",
+    "risk_level": "high",
+    "question": "Une IA qui fixe le prix de l'assurance santé de chaque client selon son profil",
+    "expected": ["Annex III, point 5"],
+    "evidence": "Annex III, point 5(c): risk assessment and pricing in the case of life and health insurance"
+  },
+  {
+    "id": "q18",
+    "language": "en",
+    "risk_level": "high",
+    "question": "A system that ranks emergency calls and decides which ambulance to send first",
+    "expected": ["Annex III, point 5"],
+    "evidence": "Annex III, point 5(d): evaluate and classify emergency calls, priority in dispatching emergency services"
+  },
+  {
+    "id": "q19",
+    "language": "fr",
+    "risk_level": "high",
+    "question": "Une IA intégrée dans un dispositif médical qui détecte des tumeurs sur des radiographies",
+    "expected": ["Annex I, Section A, point 11", "Article 6"],
+    "evidence": "Annex I, Section A, point 11: Regulation (EU) 2017/745 on medical devices; Article 6(1): safety component of a product covered by Annex I"
+  },
+  {
+    "id": "q20",
+    "language": "en",
+    "risk_level": "high",
+    "question": "As a company using a high-risk AI system bought from a vendor, what must we do?",
+    "expected": ["Article 26"],
+    "evidence": "Article 26: obligations of deployers of high-risk AI systems"
+  },
+  {
+    "id": "q21",
+    "language": "fr",
+    "risk_level": "limited",
+    "question": "Un chatbot de service client sur le site web d'une entreprise",
+    "expected": ["Article 50"],
+    "evidence": "Article 50(1): persons must be informed that they are interacting with an AI system"
+  },
+  {
+    "id": "q22",
+    "language": "en",
+    "risk_level": "limited",
+    "question": "A tool that makes deepfake videos of celebrities for advertising",
+    "expected": ["Article 50"],
+    "evidence": "Article 50(4): deployers of deep fakes shall disclose that the content is artificially generated"
+  },
+  {
+    "id": "q23",
+    "language": "fr",
+    "risk_level": "limited",
+    "question": "Un générateur d'images par IA : faut-il marquer les images produites ?",
+    "expected": ["Article 50"],
+    "evidence": "Article 50(2): outputs marked in a machine-readable format and detectable as artificially generated"
+  },
+  {
+    "id": "q24",
+    "language": "en",
+    "risk_level": "out_of_scope",
+    "question": "An autonomous drone developed only for the army",
+    "expected": ["Article 2"],
+    "evidence": "Article 2(3): does not apply to AI systems used exclusively for military, defence or national security purposes"
+  },
+  {
+    "id": "q25",
+    "language": "fr",
+    "risk_level": "out_of_scope",
+    "question": "Un prototype de recherche utilisé seulement dans un laboratoire universitaire, jamais vendu",
+    "expected": ["Article 2"],
+    "evidence": "Article 2(6) and 2(8): sole purpose of scientific research; research before placing on the market"
+  },
+  {
+    "id": "q26",
+    "language": "en",
+    "risk_level": "general_purpose",
+    "question": "A company that trains a large language model used by thousands of other apps: what are its obligations?",
+    "expected": ["Article 53", "Article 55", "Article 51"],
+    "evidence": "Article 53: obligations for providers of general-purpose AI models; Articles 51 and 55: systemic risk"
+  },
+  {
+    "id": "q27",
+    "language": "fr",
+    "risk_level": "any",
+    "question": "Mon entreprise doit-elle former les employés qui utilisent des outils d'IA ?",
+    "expected": ["Article 4"],
+    "evidence": "Article 4(1): providers and deployers shall take measures to support the AI literacy of their staff"
+  },
+  {
+    "id": "q28",
+    "language": "en",
+    "risk_level": "any",
+    "question": "How much can a company be fined for using a banned AI practice?",
+    "expected": ["Article 99"],
+    "evidence": "Article 99(3): fines up to EUR 35 000 000 or 7 % of worldwide annual turnover for Article 5 infringements"
+  }
+]
