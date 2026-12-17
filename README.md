@@ -6,7 +6,7 @@ A multi-agent system that helps analyze whether an AI system complies with the E
 
 ## Status
 
-🚧 **Work in progress.** The AI Act data pipeline and the retrieval layer are done and evaluated; the MCP server is next. See the [roadmap](#roadmap).
+🚧 **Work in progress.** The data pipeline, the evaluated retrieval layer and the MCP server are done; the LangGraph agents are next. See the [roadmap](#roadmap).
 
 ## What it will do
 
@@ -110,12 +110,44 @@ Both methods use the same text and the same model; only the chunking differs. Fi
 
 **Limits:** 28 questions is a small sample (one question = 3.6 points), and the questions were written before the results were seen and not changed afterwards. French questions score lower than English ones (Hit@5 0.64 vs 0.93), and misses are mostly vocabulary gaps (a "chatbot" is, in the regulation, an "AI system intended to interact directly with natural persons").
 
+## MCP server
+
+The search is exposed as an [MCP](https://modelcontextprotocol.io) server (official Python SDK v2), so any MCP host (Claude Desktop, Claude Code, IDEs, our future agents) can use it.
+
+| Tool | Role |
+|---|---|
+| `search_ai_act(query, k)` | **Find**: the k passages closest to a description in plain words (English or French), each with a citable reference such as `Annex III, point 4` |
+| `get_article(reference)` | **Check**: the exact text of `Article 6`, `Article 6(2)`, `Annex III` or `Annex III, point 4`, or an error if the reference does not exist (never "the closest one"). Base of the citation guardrail |
+
+```bash
+uv run mcp dev src/ai_act_agent/mcp_server.py               # try the tools in the MCP Inspector
+uv run python -m ai_act_agent.mcp_server                     # stdio (default)
+uv run python -m ai_act_agent.mcp_server --transport streamable-http
+```
+
+### Use it in Claude Desktop
+
+Add the server to `claude_desktop_config.json` (Settings > Developer > Edit Config), then restart Claude Desktop. Use absolute paths (on Windows, double the backslashes):
+
+```json
+{
+  "mcpServers": {
+    "ai-act": {
+      "command": "/absolute/path/to/uv",
+      "args": ["run", "--project", "/absolute/path/to/ai-act-compliance-agent", "python", "-m", "ai_act_agent.mcp_server"]
+    }
+  }
+}
+```
+
+The server loads the embedding model at startup (about 20 seconds), then answers each call in well under a second.
+
 ## Roadmap
 
 - [x] Project setup: uv, `src` layout, pytest, ruff, pre-commit, secrets handling
 - [x] AI Act data: download the official text and split it by article and annex
 - [x] Retrieval: embeddings, vector index, search evaluation
-- [ ] MCP server exposing the tools
+- [x] MCP server exposing the tools
 - [ ] LangGraph multi-agent pipeline
 - [ ] Evaluation on annotated cases and citation guardrail
 - [ ] API, demo UI, Docker, CI/CD and Cloud Run deployment

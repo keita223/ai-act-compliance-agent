@@ -8,7 +8,6 @@ Hit@k and MRR.
 
 import json
 import re
-from pathlib import Path
 from typing import TypedDict
 
 import faiss
@@ -16,10 +15,11 @@ import numpy as np
 
 from ai_act_agent.chunking import CHUNKS_FILE, Chunk
 from ai_act_agent.embeddings import embed_passages, embed_query, load_model
+from ai_act_agent.paths import EVAL_DIR
 from ai_act_agent.search import build_index, load_index
 
-QUESTIONS_FILE = Path("data/eval/retrieval_questions.json")
-RESULTS_FILE = Path("data/eval/retrieval_results.json")
+QUESTIONS_FILE = EVAL_DIR / "retrieval_questions.json"
+RESULTS_FILE = EVAL_DIR / "retrieval_results.json"
 K_VALUES = (1, 3, 5)
 MAX_K = max(K_VALUES)
 

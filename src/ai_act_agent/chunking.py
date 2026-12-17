@@ -2,14 +2,15 @@
 
 import json
 import re
-from pathlib import Path
 from typing import TypedDict
 
-from ai_act_agent.parse import Annex, Article
+from ai_act_agent.parse import ANNEXES_OUTPUT_FILE, OUTPUT_FILE, Annex, Article
+from ai_act_agent.paths import PROCESSED_DIR
 
-ARTICLES_FILE = Path("data/processed/ai_act_articles.json")
-ANNEXES_FILE = Path("data/processed/ai_act_annexes.json")
-CHUNKS_FILE = Path("data/processed/ai_act_chunks.json")
+# The parsed files written by parse.py
+ARTICLES_FILE = OUTPUT_FILE
+ANNEXES_FILE = ANNEXES_OUTPUT_FILE
+CHUNKS_FILE = PROCESSED_DIR / "ai_act_chunks.json"
 
 # Longest chunk body, in words. Embedding models often stop at 512 tokens
 # (about 350-400 English words), so 250 words leaves room for the header.

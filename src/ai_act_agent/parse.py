@@ -7,10 +7,12 @@ from typing import TypedDict
 
 from bs4 import BeautifulSoup, Tag
 
+from ai_act_agent.paths import PROCESSED_DIR, RAW_DIR
+
 TEXT_VERSION = "2026-07-27"
-RAW_FILE = Path("data/raw/ai_act_consolidated_2026-07-27.html")
-OUTPUT_FILE = Path("data/processed/ai_act_articles.json")
-ANNEXES_OUTPUT_FILE = Path("data/processed/ai_act_annexes.json")
+RAW_FILE = RAW_DIR / "ai_act_consolidated_2026-07-27.html"
+OUTPUT_FILE = PROCESSED_DIR / "ai_act_articles.json"
+ANNEXES_OUTPUT_FILE = PROCESSED_DIR / "ai_act_annexes.json"
 
 # Matches article ids such as "art_5" or "art_4a", but not "art_5.tit_1"
 ARTICLE_ID = re.compile(r"^art_\d+[a-z]?$")

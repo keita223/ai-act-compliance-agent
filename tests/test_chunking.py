@@ -1,9 +1,10 @@
 """Tests for splitting the AI Act into chunks."""
 
 import json
-from pathlib import Path
 
 from ai_act_agent.chunking import (
+    ANNEXES_FILE,
+    ARTICLES_FILE,
     MAX_WORDS,
     annex_chunk_id,
     annex_reference,
@@ -15,9 +16,6 @@ from ai_act_agent.chunking import (
     split_long_text,
 )
 from ai_act_agent.parse import Annex, Article
-
-ARTICLES_FILE = Path("data/processed/ai_act_articles.json")
-ANNEXES_FILE = Path("data/processed/ai_act_annexes.json")
 
 SAMPLE_ARTICLE: Article = {
     "number": "50",
