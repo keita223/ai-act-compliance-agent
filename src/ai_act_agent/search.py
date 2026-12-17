@@ -9,9 +9,10 @@ import numpy as np
 
 from ai_act_agent.chunking import CHUNKS_FILE, Chunk
 from ai_act_agent.embeddings import MODEL_NAME, embed_passages, load_model
+from ai_act_agent.paths import PROCESSED_DIR
 
-INDEX_FILE = Path("data/processed/ai_act_index.faiss")
-INDEX_INFO_FILE = Path("data/processed/ai_act_index_info.json")
+INDEX_FILE = PROCESSED_DIR / "ai_act_index.faiss"
+INDEX_INFO_FILE = PROCESSED_DIR / "ai_act_index_info.json"
 
 
 class SearchResult(TypedDict):

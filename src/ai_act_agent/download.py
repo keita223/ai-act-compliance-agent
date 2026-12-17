@@ -7,7 +7,7 @@ from pathlib import Path
 
 import httpx
 
-RAW_DIR = Path("data/raw")
+from ai_act_agent.paths import RAW_DIR
 
 # Official EUR-Lex HTML pages (checked on 2026-12-06)
 SOURCES: dict[str, str] = {

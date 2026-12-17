@@ -1,10 +1,9 @@
 """Tests for parsing the consolidated AI Act HTML."""
 
-from pathlib import Path
-
 import pytest
 
 from ai_act_agent.parse import (
+    RAW_FILE,
     Annex,
     Article,
     clean_text,
@@ -12,13 +11,11 @@ from ai_act_agent.parse import (
     parse_articles,
 )
 
-CONSOLIDATED_FILE = Path("data/raw/ai_act_consolidated_2026-07-27.html")
-
 
 @pytest.fixture(scope="module")
 def articles() -> list[Article]:
     """Parse the real consolidated text once for all tests of this file."""
-    return parse_articles(CONSOLIDATED_FILE.read_bytes())
+    return parse_articles(RAW_FILE.read_bytes())
 
 
 def test_clean_text_collapses_whitespace() -> None:
@@ -101,7 +98,7 @@ def test_paragraph_texts_have_no_modification_markers(
 @pytest.fixture(scope="module")
 def annexes() -> list[Annex]:
     """Parse the annexes of the real consolidated text once."""
-    return parse_annexes(CONSOLIDATED_FILE.read_bytes())
+    return parse_annexes(RAW_FILE.read_bytes())
 
 
 def test_finds_all_14_annexes_in_order(annexes: list[Annex]) -> None:
