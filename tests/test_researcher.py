@@ -84,6 +84,7 @@ def test_research_merges_base_and_search(texts, monkeypatch) -> None:
     monkeypatch.setenv("TEST_KEY_A", "key-a")
     clients = {"a": FakeClient('{"queries": ["q1", "q2"]}')}
     results = {
+        "Ranks CVs.": [hit("Annex III, point 4", 0.80)],  # the description itself
         "q1": [hit("Article 26(7)", 0.9), hit("Article 86(1)", 0.8)],
         "q2": [hit("Article 86(1)", 0.85), hit("Annex III, point 4", 0.7)],
     }
@@ -100,12 +101,14 @@ def test_research_merges_base_and_search(texts, monkeypatch) -> None:
 
     refs = [o.reference for o in out.obligations]
     sources = [o.source for o in out.obligations]
+    assert out.queries == ["Ranks CVs.", "q1", "q2"]  # description kept as a query
     assert refs[:3] == ["Article 25", "Article 26", "Article 4"]  # base first
     assert sources[:3] == ["base"] * 3
     assert "Article 26(7)" not in refs  # covered by the whole Article 26
-    assert refs[3:] == ["Article 86(1)", "Annex III, point 4"]  # best score first
-    assert out.obligations[3].score == 0.85  # best of the two scores kept
-    assert out.queries == ["q1", "q2"]
+    # Annex III point 4: rank 1 + rank 2 -> best fused score; Article 86(1):
+    # rank 2 + rank 1 -> same votes, but seen later.
+    assert refs[3:] == ["Annex III, point 4", "Article 86(1)"]
+    assert refs.count("Article 86(1)") == 1  # found twice, kept once
     assert len(out.attempts) == 1
 
 

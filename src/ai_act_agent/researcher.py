@@ -18,7 +18,7 @@ from ai_act_agent.references import (
     document_reference,
     get_reference_text,
 )
-from ai_act_agent.search import SearchResult
+from ai_act_agent.search import SearchResult, reciprocal_rank_fusion
 
 Role = Literal["provider", "deployer", "both"]
 
@@ -62,7 +62,7 @@ class Obligation:
     reference: str
     source: Literal["base", "search"]
     text: str
-    score: float | None  # search similarity, None for base obligations
+    score: float | None  # fused rank score (RRF), None for base obligations
 
 
 @dataclass(frozen=True)
@@ -129,6 +129,8 @@ def research(
 ) -> Research:
     """Base obligations first, then search results not already covered.
 
+    Search queries: the description itself + the LLM rewrites, fused with RRF.
+
     Args:
         description: Description of the AI system.
         classification: Output of `classify`.
@@ -148,22 +150,23 @@ def research(
     ]
 
     result = rewrite_queries(description, classification, role, base, **llm_options)
-    queries = result.value.queries
+    # Keep the description itself as a query: some rewrites drift (measured in
+    # eval_rewriting: original + rewritten with RRF gave the best Hit@5).
+    queries = [description, *result.value.queries]
 
-    # Best result per reference, skipping what the base already covers
+    # Rank fusion (scores of different queries are not comparable), then keep
+    # the best-ranked chunk per reference, skipping what the base already covers
     # ("Article 26(7)" is covered by the whole "Article 26").
+    fused = reciprocal_rank_fusion([search_fn(query)[:k] for query in queries])
     found: dict[str, SearchResult] = {}
-    for query in queries:
-        for hit in search_fn(query)[:k]:
-            reference = hit["reference"]
-            if document_reference(reference) in base or reference in base:
-                continue
-            if reference not in found or hit["score"] > found[reference]["score"]:
-                found[reference] = hit
+    for hit in fused:
+        reference = hit["reference"]
+        if document_reference(reference) in base or reference in base:
+            continue
+        found.setdefault(reference, hit)  # first one is the best ranked
 
-    best_first = sorted(found.values(), key=lambda hit: hit["score"], reverse=True)
     obligations += [
         Obligation(hit["reference"], "search", hit["text"], hit["score"])
-        for hit in best_first
+        for hit in found.values()
     ]
     return Research(obligations=obligations, queries=queries, attempts=result.attempts)
