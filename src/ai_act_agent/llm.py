@@ -102,7 +102,9 @@ def is_provider_error(error: Exception) -> bool:
     if isinstance(error, openai.APIConnectionError):  # includes timeouts
         return True
     if isinstance(error, openai.APIStatusError):
-        return error.status_code == 429 or error.status_code >= 500
+        # 413: too large for THIS provider's limits (seen with Groq's free tier,
+        # 8,000 tokens per minute); another provider may accept it.
+        return error.status_code in (413, 429) or error.status_code >= 500
     return False
 
 
