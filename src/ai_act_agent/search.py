@@ -22,6 +22,34 @@ class SearchResult(TypedDict):
     score: float
 
 
+# Usual constant of Reciprocal Rank Fusion: it softens the gap between ranks.
+RRF_CONSTANT = 60
+
+
+def reciprocal_rank_fusion(
+    result_lists: list[list[SearchResult]], constant: int = RRF_CONSTANT
+) -> list[SearchResult]:
+    """Merge several ranked lists into one, best first.
+
+    Each list "votes" 1 / (constant + rank) for each chunk it contains, and the
+    votes are added. Only ranks count: similarity scores of different queries
+    are not comparable (queries written in legal style score higher), so
+    keeping the maximum score would let some queries crush the others.
+    The returned results carry the fused score in "score".
+    """
+    fused: dict[str, float] = {}
+    first_seen: dict[str, SearchResult] = {}
+    for results in result_lists:
+        for rank, result in enumerate(results, start=1):
+            chunk_id = result["id"]
+            fused[chunk_id] = fused.get(chunk_id, 0.0) + 1 / (constant + rank)
+            first_seen.setdefault(chunk_id, result)
+    best_first = sorted(fused, key=fused.__getitem__, reverse=True)
+    return [
+        {**first_seen[chunk_id], "score": fused[chunk_id]} for chunk_id in best_first
+    ]
+
+
 def build_index(vectors: np.ndarray) -> faiss.IndexFlatIP:
     """Create an exact inner-product index containing all the vectors.
 

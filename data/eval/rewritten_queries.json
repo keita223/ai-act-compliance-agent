@@ -1,0 +1,246 @@
+{
+  "q01": {
+    "queries": [
+      "social scoring",
+      "AI systems evaluating trustworthiness of natural persons",
+      "evaluation or classification of natural persons over a period of time leading to detrimental treatment"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q02": {
+    "queries": [
+      "AI systems intended to interact directly with natural persons",
+      "subliminal technique",
+      "system deployed to evaluate or classify persons"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q03": {
+    "queries": [
+      "AI systems to infer emotions of a natural person in the workplace",
+      "emotion recognition systems workplace",
+      "workplace emotion inference"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q04": {
+    "queries": [
+      "AI systems for biometric identification",
+      "publicly accessible data scraping biometric categorization",
+      "remote biometric identification systems"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q05": {
+    "queries": [
+      "AI systems used to make risk assessments of natural persons",
+      "predictive policing systems",
+      "AI systems for evaluation of the personality of natural persons"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q06": {
+    "queries": [
+      "deepfake",
+      "AI systems to generate or manipulate image text or audio content",
+      "natural persons exposed to deepfake"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q07": {
+    "queries": [
+      "real-time remote biometric identification systems",
+      "law enforcement",
+      "publicly accessible spaces"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q08": {
+    "queries": [
+      "AI systems to infer emotion of a natural person",
+      "biometric categorization systems sensitive attributes sexual orientation political opinions",
+      "prohibited AI practices biometric categorization"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q09": {
+    "queries": [
+      "AI systems intended to be used to recruit or select natural persons",
+      "AI systems intended to make decisions on appointment and promotion",
+      "employment workers management and access to self-employment"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q10": {
+    "queries": [
+      "AI systems intended to make decisions on promotion and termination",
+      "AI systems used to evaluate employees",
+      "employment workers management AI systems"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q11": {
+    "queries": [
+      "AI systems used to evaluate the creditworthiness of natural persons",
+      "credit score AI systems high-risk",
+      "AI systems to evaluate credit score"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q12": {
+    "queries": [
+      "AI systems intended to be used to evaluate the creditworthiness of natural persons or establish their credit score",
+      "AI systems intended to be used for the recruitment or selection of natural persons",
+      "AI systems intended to be used to make decisions on the admission of natural persons to educational establishments"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q13": {
+    "queries": [
+      "AI systems intended to be used to evaluate learning outcomes",
+      "AI systems intended to be used for decision-making on admission",
+      "AI systems for educational and vocational training"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q14": {
+    "queries": [
+      "critical infrastructure",
+      "AI systems intended to be used as safety components in the management and operation of critical infrastructure"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q15": {
+    "queries": [
+      "AI systems intended to assist judicial authorities in researching and interpreting law"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q16": {
+    "queries": [
+      "AI systems intended to be used by competent public authorities to evaluate the eligibility of natural persons for asylum",
+      "AI systems for migration asylum and border control management",
+      "AI systems intended to be used by competent public authorities to assess risks posed by irregular migration"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q17": {
+    "queries": [
+      "AI systems used to evaluate the creditworthiness of natural persons",
+      "AI systems used to assess and price natural persons in relation to life and health insurance",
+      "AI systems used to make decisions on the initiation, modification and termination of health insurance relationships"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q18": {
+    "queries": [
+      "AI systems intended to evaluate and classify emergency calls",
+      "dispatching or establishing priority in the dispatching of emergency services",
+      "safety component of critical infrastructure"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q19": {
+    "queries": [
+      "AI systems as safety components of medical devices",
+      "medical devices high-risk AI systems",
+      "AI systems intended to be used to detect tumors"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q20": {
+    "queries": [
+      "obligations of deployers of high-risk AI systems",
+      "deployer high risk AI system",
+      "use high-risk AI systems under instructions"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q21": {
+    "queries": [
+      "AI systems intended to interact directly with natural persons",
+      "chatbot"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q22": {
+    "queries": [
+      "AI systems to generate or manipulate image, audio or video content",
+      "deep fake",
+      "AI systems intended to interact directly with natural persons"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q23": {
+    "queries": [
+      "AI systems generating synthetic audio image video or text content",
+      "watermarking machine readable format artificially generated or manipulated"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q24": {
+    "queries": [
+      "AI systems developed or used exclusively for military purposes",
+      "military purposes",
+      "defence"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q25": {
+    "queries": [
+      "AI systems developed solely for scientific research and development",
+      "AI components developed and put into service solely for scientific research",
+      "exclusively for scientific research and development AI systems"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q26": {
+    "queries": [
+      "general-purpose AI models",
+      "obligations of providers of general-purpose AI models",
+      "general-purpose AI models with systemic risk"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q27": {
+    "queries": [
+      "AI literacy"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "q28": {
+    "queries": [
+      "penalties for infringement of the prohibited AI practices",
+      "fines for prohibited AI practices"
+    ],
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  }
+}

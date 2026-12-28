@@ -4,7 +4,13 @@ import numpy as np
 import pytest
 
 from ai_act_agent.chunking import Chunk
-from ai_act_agent.search import build_index, load_index, save_index, search
+from ai_act_agent.search import (
+    build_index,
+    load_index,
+    reciprocal_rank_fusion,
+    save_index,
+    search,
+)
 
 
 def make_chunk(chunk_id: str) -> Chunk:
@@ -75,3 +81,24 @@ def test_load_index_refuses_another_model(tmp_path) -> None:
 
     with pytest.raises(ValueError, match="model-x"):
         load_index(CHUNKS, "model-y", index_file, info_file)
+
+
+def _result(chunk_id: str, score: float) -> dict:
+    return {"id": chunk_id, "reference": chunk_id, "text": "", "score": score}
+
+
+def test_rrf_sums_votes_of_each_list() -> None:
+    lists = [
+        [_result("a", 0.9), _result("b", 0.8)],
+        [_result("b", 0.5), _result("c", 0.4)],
+    ]
+    fused = reciprocal_rank_fusion(lists, constant=60)
+
+    assert [r["id"] for r in fused] == ["b", "a", "c"]  # b: found by both lists
+    assert fused[0]["score"] == pytest.approx(1 / 62 + 1 / 61)
+    assert fused[1]["score"] == pytest.approx(1 / 61)
+
+
+def test_rrf_of_a_single_list_keeps_its_order() -> None:
+    results = [_result("x", 0.3), _result("y", 0.9)]  # order is what counts
+    assert [r["id"] for r in reciprocal_rank_fusion([results])] == ["x", "y"]
