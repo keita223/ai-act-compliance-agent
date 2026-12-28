@@ -84,9 +84,9 @@ def test_research_merges_base_and_search(texts, monkeypatch) -> None:
     monkeypatch.setenv("TEST_KEY_A", "key-a")
     clients = {"a": FakeClient('{"queries": ["q1", "q2"]}')}
     results = {
-        "Ranks CVs.": [hit("Annex III, point 4", 0.80)],  # the description itself
+        "Ranks CVs.": [hit("Article 73(1)", 0.80)],  # the description itself
         "q1": [hit("Article 26(7)", 0.9), hit("Article 86(1)", 0.8)],
-        "q2": [hit("Article 86(1)", 0.85), hit("Annex III, point 4", 0.7)],
+        "q2": [hit("Article 86(1)", 0.85), hit("Article 73(1)", 0.7)],
     }
 
     out = research(
@@ -105,11 +105,34 @@ def test_research_merges_base_and_search(texts, monkeypatch) -> None:
     assert refs[:3] == ["Article 25", "Article 26", "Article 4"]  # base first
     assert sources[:3] == ["base"] * 3
     assert "Article 26(7)" not in refs  # covered by the whole Article 26
-    # Annex III point 4: rank 1 + rank 2 -> best fused score; Article 86(1):
+    # Article 73(1): rank 1 + rank 2 -> best fused score; Article 86(1):
     # rank 2 + rank 1 -> same votes, but seen later.
-    assert refs[3:] == ["Annex III, point 4", "Article 86(1)"]
+    assert refs[3:] == ["Article 73(1)", "Article 86(1)"]
     assert refs.count("Article 86(1)") == 1  # found twice, kept once
     assert len(out.attempts) == 1
+
+
+def test_research_skips_classification_criteria(texts, monkeypatch) -> None:
+    # Annex III lists use cases (used by the classifier): it imposes no duty.
+    monkeypatch.setenv("TEST_KEY_A", "key-a")
+    clients = {"a": FakeClient('{"queries": ["q1"]}')}
+    results = {
+        "Ranks CVs.": [hit("Annex III, point 4", 0.9), hit("Article 3(52)", 0.8)],
+        "q1": [hit("Article 86(1)", 0.85)],
+    }
+
+    out = research(
+        "Ranks CVs.",
+        make_classification("high_risk"),
+        "deployer",
+        texts,
+        search_fn=lambda query: results[query],
+        providers=[PROVIDER_A],
+        client_factory=factory_for(clients),
+    )
+
+    found = [o.reference for o in out.obligations if o.source == "search"]
+    assert found == ["Article 86(1)"]
 
 
 def test_no_llm_call_when_more_information_is_needed(texts, monkeypatch) -> None:

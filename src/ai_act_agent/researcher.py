@@ -43,6 +43,10 @@ BASE_REFERENCES: dict[tuple[RiskLevel, str], list[str]] = {
 ALWAYS = ["Article 4"]  # AI literacy: every level except out of scope
 NO_RESEARCH: tuple[RiskLevel, ...] = ("out_of_scope", "needs_more_information")
 MAX_QUERIES = 3
+# Classification criteria and definitions: already used by the classifier, they
+# impose no obligation by themselves (measured: "Annex III, point 4" came back
+# from search and was audited as if it were a duty).
+NOT_OBLIGATIONS = ("Article 3", "Article 6", "Annex I", "Annex III")
 
 
 class SearchQueries(BaseModel):
@@ -161,7 +165,8 @@ def research(
     found: dict[str, SearchResult] = {}
     for hit in fused:
         reference = hit["reference"]
-        if document_reference(reference) in base or reference in base:
+        document = document_reference(reference)
+        if document in base or reference in base or document in NOT_OBLIGATIONS:
             continue
         found.setdefault(reference, hit)  # first one is the best ranked
 
