@@ -9,6 +9,7 @@ from ai_act_agent.disclaimer import LEGAL_DISCLAIMER
 from ai_act_agent.writer import (
     GENERIC_ACTION,
     GENERIC_SUMMARY,
+    NO_GAP_SUMMARY,
     NONE,
     Recommendation,
     WriterOutput,
@@ -168,7 +169,7 @@ def test_no_gap_means_no_llm_call(monkeypatch) -> None:
 
     assert client.calls == []
     assert writing.attempts == []
-    assert writing.report.summary == GENERIC_SUMMARY
+    assert writing.report.summary == NO_GAP_SUMMARY
 
 
 @pytest.mark.parametrize("failure", [status_error(429), "this is not JSON"])
@@ -226,3 +227,32 @@ def test_markdown_has_sections_disclaimer_and_escaped_quotes(monkeypatch) -> Non
     assert f"## Questions to clarify\n\n{NONE}" in markdown
     assert "**Risk level:** high risk" in markdown
     assert "1 gap(s) to close, 0 question(s)" in markdown
+
+
+# --- classifier questions (short path of the pipeline) ----------------------------
+
+
+def test_classifier_questions_come_first(monkeypatch) -> None:
+    from test_classifier import make_checks
+
+    checks = make_checks(annex_iii_use_case="uncertain").model_copy(
+        update={"missing_information": ["Is it used for hiring?", "  "]}
+    )
+    unclear = Classification("needs_more_information", False, checks, [])
+    client = FakeClient(AssertionError("no gap, no call"))
+    monkeypatch.setenv("TEST_KEY_A", "key-a")
+
+    report = write_report(
+        "A tool.",
+        unclear,
+        make_audit(UNKNOWN),
+        "deployer",
+        providers=[PROVIDER_A],
+        client_factory=factory_for({"a": client}),
+    ).report
+
+    assert [q.reference for q in report.questions] == [
+        "Classification",
+        "Article 26(6)",
+    ]
+    assert report.questions[0].question == "Is it used for hiring?"  # blank dropped

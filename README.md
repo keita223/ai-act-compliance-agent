@@ -6,7 +6,7 @@ A multi-agent system that helps analyze whether an AI system complies with the E
 
 ## Status
 
-🚧 **Work in progress.** The data pipeline, the evaluated retrieval layer and the MCP server are done; the LangGraph agents are next. See the [roadmap](#roadmap).
+🚧 **Work in progress.** The data pipeline, the evaluated retrieval layer, the MCP server and the LangGraph multi-agent pipeline are done; the evaluation on annotated cases is next. See the [roadmap](#roadmap).
 
 ## What it will do
 
@@ -142,12 +142,36 @@ Add the server to `claude_desktop_config.json` (Settings > Developer > Edit Conf
 
 The server loads the embedding model at startup (about 20 seconds), then answers each call in well under a second.
 
+## Agent pipeline
+
+Four nodes in a [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api) graph. Out-of-scope or unclear systems skip research and audit:
+
+```
+START -> classify --(in scope)--> research -> audit -> write -> END
+                  \--(out of scope / needs more information)--> write
+```
+
+| Node | What the LLM does | What the code guarantees |
+|---|---|---|
+| Classifier | Fills a checklist (Art. 2, 5, 6, Annex I, Annex III, Art. 50) with quotes | Decides the risk level with fixed rules |
+| Researcher | Rewrites the description into legal search queries | Fixed base obligations per level and role; search results fused with Reciprocal Rank Fusion |
+| Auditor | Decides, per provision, if it applies and if it is met | "Met" or "gap" only with a quote really present in the user's text, otherwise "unknown" |
+| Writer | Writes a short summary and one action per gap | Verdicts, references, quotes, counts and disclaimer are written by code; actions on references outside the audit are dropped |
+
+LLM calls use free tiers with fallback (Gemini, then Groq, then OpenRouter) through their OpenAI-compatible endpoints. Copy `.env.example` to `.env` and set at least one key and model. Then:
+
+```bash
+uv run python -m ai_act_agent.pipeline "Our HR software ranks job applicants' CVs." --role deployer --measures "Recruiters review every shortlist."
+```
+
+It prints the Markdown report and the LLM usage per node (calls, tokens, latency). A full audit takes about 30 to 50 seconds on free tiers.
+
 ## Roadmap
 
 - [x] Project setup: uv, `src` layout, pytest, ruff, pre-commit, secrets handling
 - [x] AI Act data: download the official text and split it by article and annex
 - [x] Retrieval: embeddings, vector index, search evaluation
 - [x] MCP server exposing the tools
-- [ ] LangGraph multi-agent pipeline
+- [x] LangGraph multi-agent pipeline
 - [ ] Evaluation on annotated cases and citation guardrail
 - [ ] API, demo UI, Docker, CI/CD and Cloud Run deployment

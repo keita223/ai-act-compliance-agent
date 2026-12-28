@@ -218,9 +218,10 @@ def extract_json(text: str) -> str:
 def json_instructions(schema: type[BaseModel]) -> str:
     """Instructions added to the system prompt: the schema and the output rule."""
     return (
+        # Small models sometimes return the schema itself: say it explicitly.
         "Return only one JSON object matching this JSON schema, "
-        "with no other text before or after it:\n"
-        + json.dumps(schema.model_json_schema())
+        "with no other text before or after it. Fill in the values: "
+        "do not repeat the schema itself.\n" + json.dumps(schema.model_json_schema())
     )
 
 

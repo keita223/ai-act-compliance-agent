@@ -25,6 +25,11 @@ from ai_act_agent.researcher import Role
 
 GENERIC_ACTION = "Review this provision and put in place measures that meet it."
 GENERIC_SUMMARY = "Summary not available: see the action plan below."
+# No gap is not a proof of compliance: the questions may still reveal one.
+NO_GAP_SUMMARY = (
+    "No gap was shown by the information given. This does not mean the system "
+    "is compliant: answer the questions below to complete the analysis."
+)
 NONE = "None."
 GROUPS = ("gap", "unknown", "met", "not_applicable")
 
@@ -146,6 +151,17 @@ def keep_valid_recommendations(
     return actions
 
 
+def classifier_questions(classification: Classification) -> list[OpenQuestion]:
+    """Questions the classifier could not answer (e.g. needs more information)."""
+    if classification.checks is None:  # built by hand in some tests
+        return []
+    return [
+        OpenQuestion(reference="Classification", question=question)
+        for question in classification.checks.missing_information
+        if question.strip()
+    ]
+
+
 # ---------- LLM: summary and actions ----------
 
 SYSTEM_PROMPT = """You write the action plan of an EU AI Act compliance report.
@@ -200,7 +216,7 @@ def write_report(
     """
     groups = split_assessments(audit.assessments)
     gaps = groups["gap"]
-    summary = GENERIC_SUMMARY
+    summary = GENERIC_SUMMARY if gaps else NO_GAP_SUMMARY
     actions: dict[str, str] = {}
     attempts: list[LLMResponse] = []
 
@@ -232,7 +248,8 @@ def write_report(
             )
             for gap in gaps
         ],
-        questions=[
+        questions=classifier_questions(classification)
+        + [
             OpenQuestion(
                 reference=item.reference,
                 question=item.question
