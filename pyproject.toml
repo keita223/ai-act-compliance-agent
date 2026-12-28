@@ -8,6 +8,7 @@ dependencies = [
     "faiss-cpu>=1.16.1",
     "httpx>=0.29.0",
     "mcp[cli]>=2.3.0",
+    "openai>=3.72.0",
     "python-dotenv>=1.2.4",
     "sentence-transformers>=6.3.0",
 ]
