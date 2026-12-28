@@ -51,6 +51,7 @@ class LLMResponse:
     input_tokens: int | None
     output_tokens: int | None
     latency_s: float
+    finish_reason: str | None = None  # "length" means cut by max_tokens
 
 
 class AllProvidersFailedError(RuntimeError):
@@ -162,13 +163,15 @@ def call_llm(
         latency_s = time.perf_counter() - start
 
         usage = response.usage  # may be None with some providers
+        choice = response.choices[0]
         return LLMResponse(
-            text=response.choices[0].message.content or "",
+            text=choice.message.content or "",
             provider=provider.name,
             model=provider.model,
             input_tokens=usage.prompt_tokens if usage else None,
             output_tokens=usage.completion_tokens if usage else None,
             latency_s=latency_s,
+            finish_reason=getattr(choice, "finish_reason", None),
         )
 
     raise AllProvidersFailedError(
@@ -252,6 +255,12 @@ def call_llm_json(
     for _ in range(max_attempts):
         answer = call_llm(full_system, prompt, providers, client_factory, max_tokens)
         attempts.append(answer)
+        if answer.finish_reason == "length":
+            # Cut by max_tokens: asking again with the same limit fails the same way.
+            raise StructuredOutputError(
+                f"Answer cut at max_tokens={max_tokens} ({answer.provider}). "
+                "Raise max_tokens or send less per call."
+            )
         try:
             value = schema.model_validate_json(extract_json(answer.text))
         except (ValueError, ValidationError) as error:

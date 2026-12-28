@@ -5,7 +5,14 @@ from typing import Literal
 import httpx2
 import openai
 import pytest
-from fakes import PROVIDER_A, PROVIDER_B, FakeClient, factory_for, status_error
+from fakes import (
+    PROVIDER_A,
+    PROVIDER_B,
+    FakeClient,
+    factory_for,
+    fake_response,
+    status_error,
+)
 from pydantic import BaseModel
 
 from ai_act_agent.llm import (
@@ -173,3 +180,19 @@ def test_call_llm_json_gives_up_after_max_attempts(both_keys: None) -> None:
         call_llm_json("sys", "weather?", Weather, [PROVIDER_A], factory_for(clients))
 
     assert len(clients["a"].calls) == 2  # never more calls than allowed
+
+
+def test_call_llm_json_stops_at_once_when_answer_is_cut(both_keys: None) -> None:
+    cut = fake_response('{"city": "Paris", "sky": "sun', finish_reason="length")
+    clients = {"a": FakeClient(cut)}
+
+    with pytest.raises(StructuredOutputError, match="max_tokens"):
+        call_llm_json("sys", "weather?", Weather, [PROVIDER_A], factory_for(clients))
+
+    assert len(clients["a"].calls) == 1  # no useless retry with the same limit
+
+
+def test_finish_reason_is_recorded(both_keys: None) -> None:
+    clients = {"a": FakeClient("ok")}
+    answer = call_llm("sys", "q", [PROVIDER_A], factory_for(clients))
+    assert answer.finish_reason == "stop"
