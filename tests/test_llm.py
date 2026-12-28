@@ -104,6 +104,14 @@ def test_bad_request_is_raised_without_fallback(both_keys: None) -> None:
     assert clients["b"].calls == []  # our bug must not be hidden
 
 
+def test_request_too_large_falls_back(both_keys: None) -> None:
+    clients = {"a": FakeClient(status_error(413)), "b": FakeClient("hello from b")}
+
+    answer = call_llm("sys", "question", [PROVIDER_A, PROVIDER_B], factory_for(clients))
+
+    assert answer.provider == "b"
+
+
 def test_all_providers_fail(both_keys: None) -> None:
     clients = {"a": FakeClient(status_error(429)), "b": FakeClient(status_error(503))}
 
