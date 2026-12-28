@@ -1,12 +1,21 @@
 """Tests for the LLM client: fallback logic, without network or API keys."""
 
 from types import SimpleNamespace
+from typing import Literal
 
 import httpx2
 import openai
 import pytest
+from pydantic import BaseModel
 
-from ai_act_agent.llm import AllProvidersFailedError, Provider, call_llm
+from ai_act_agent.llm import (
+    AllProvidersFailedError,
+    Provider,
+    StructuredOutputError,
+    call_llm,
+    call_llm_json,
+    extract_json,
+)
 
 PROVIDER_A = Provider(
     name="a", base_url="https://a.test/v1", api_key_env="TEST_KEY_A", model="model-a"
@@ -36,18 +45,23 @@ def fake_response(text: str) -> SimpleNamespace:
 
 
 class FakeClient:
-    """Imitates `client.chat.completions.create` and records the calls."""
+    """Imitates `client.chat.completions.create` and records the calls.
 
-    def __init__(self, outcome: Exception | str) -> None:
-        self.outcome = outcome
+    Give one outcome (returned at every call) or several (one per call, the
+    last one is repeated). An outcome is an answer text or an exception.
+    """
+
+    def __init__(self, *outcomes: Exception | str) -> None:
+        self.outcomes = outcomes
         self.calls: list[dict] = []
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
 
     def create(self, **kwargs: object) -> SimpleNamespace:
         self.calls.append(kwargs)
-        if isinstance(self.outcome, Exception):
-            raise self.outcome
-        return fake_response(self.outcome)
+        outcome = self.outcomes[min(len(self.calls), len(self.outcomes)) - 1]
+        if isinstance(outcome, Exception):
+            raise outcome
+        return fake_response(outcome)
 
 
 def factory_for(clients: dict[str, FakeClient]):
@@ -142,3 +156,72 @@ def test_all_providers_fail(both_keys: None) -> None:
         AllProvidersFailedError, match="a: RateLimitError; b: InternalServerError"
     ):
         call_llm("sys", "question", [PROVIDER_A, PROVIDER_B], factory_for(clients))
+
+
+# --- Structured outputs -------------------------------------------------------
+
+
+class Weather(BaseModel):
+    """Small schema unrelated to the AI Act: we test the mechanism only."""
+
+    city: str
+    sky: Literal["sunny", "cloudy", "rainy"]
+
+
+VALID = '{"city": "Paris", "sky": "sunny"}'
+INVALID = '{"city": "Paris", "sky": "foggy"}'  # "foggy" is not allowed
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        VALID,
+        f"```json\n{VALID}\n```",
+        f"Here is the answer: {VALID} Hope it helps.",
+    ],
+)
+def test_extract_json_finds_the_object(text: str) -> None:
+    assert extract_json(text) == VALID
+
+
+@pytest.mark.parametrize("text", ["no json here", "} reversed {", ""])
+def test_extract_json_without_object_raises(text: str) -> None:
+    with pytest.raises(ValueError):
+        extract_json(text)
+
+
+def test_call_llm_json_valid_first_time(both_keys: None) -> None:
+    clients = {"a": FakeClient(f"```json\n{VALID}\n```")}
+
+    result = call_llm_json(
+        "sys", "weather?", Weather, [PROVIDER_A], factory_for(clients)
+    )
+
+    assert result.value == Weather(city="Paris", sky="sunny")
+    assert len(result.attempts) == 1
+    system_sent = clients["a"].calls[0]["messages"][0]["content"]
+    assert '"sky"' in system_sent  # the schema is in the system prompt
+
+
+def test_call_llm_json_retries_with_the_error(both_keys: None) -> None:
+    clients = {"a": FakeClient(INVALID, VALID)}
+
+    result = call_llm_json(
+        "sys", "weather?", Weather, [PROVIDER_A], factory_for(clients)
+    )
+
+    assert result.value.sky == "sunny"
+    assert len(result.attempts) == 2
+    retry_prompt = clients["a"].calls[1]["messages"][1]["content"]
+    assert "weather?" in retry_prompt  # original question kept
+    assert "foggy" in retry_prompt  # previous answer sent back
+    assert "sky" in retry_prompt  # Pydantic error message sent back
+
+
+def test_call_llm_json_gives_up_after_max_attempts(both_keys: None) -> None:
+    clients = {"a": FakeClient("not json at all")}
+
+    with pytest.raises(StructuredOutputError, match="2 attempts"):
+        call_llm_json("sys", "weather?", Weather, [PROVIDER_A], factory_for(clients))
+
+    assert len(clients["a"].calls) == 2  # never more calls than allowed

@@ -6,14 +6,17 @@ our own request (e.g. 400 Bad Request) are raised at once: retrying them
 elsewhere would only hide a bug.
 """
 
+import json
 import logging
 import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Generic, TypeVar
 
 import openai
 from dotenv import load_dotenv
+from pydantic import BaseModel, ValidationError
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +24,11 @@ logger = logging.getLogger(__name__)
 # switching provider is faster than waiting for a quota to come back.
 SDK_MAX_RETRIES = 1
 REQUEST_TIMEOUT_S = 60.0
+
+# Structured outputs: first try + one corrective retry.
+MAX_ATTEMPTS = 2
+
+T = TypeVar("T", bound=BaseModel)  # "any Pydantic model"
 
 
 @dataclass(frozen=True)
@@ -165,4 +173,100 @@ def call_llm(
 
     raise AllProvidersFailedError(
         "No LLM provider could answer. " + "; ".join(failures)
+    )
+
+
+# --- Structured outputs -------------------------------------------------------
+# Native JSON modes differ between providers, and with the fallback we do not
+# always know who answers. So we ask for JSON in the prompt and validate it
+# ourselves with Pydantic: the only guarantee common to every provider.
+
+
+@dataclass(frozen=True)
+class StructuredResponse(Generic[T]):
+    """A validated object, plus every LLM call it took to get it."""
+
+    value: T
+    attempts: list[LLMResponse]  # len > 1 means a corrective retry was needed
+
+
+class StructuredOutputError(RuntimeError):
+    """Raised when every attempt returned invalid JSON."""
+
+
+def extract_json(text: str) -> str:
+    """Return the JSON object inside an LLM answer.
+
+    Models often wrap JSON in ```json fences or add a sentence around it.
+    We keep what lies between the first "{" and the last "}".
+
+    Raises:
+        ValueError: If the text contains no JSON object.
+    """
+    start = text.find("{")
+    end = text.rfind("}")
+    if start == -1 or end < start:
+        raise ValueError("No JSON object found in the answer.")
+    return text[start : end + 1]
+
+
+def json_instructions(schema: type[BaseModel]) -> str:
+    """Instructions added to the system prompt: the schema and the output rule."""
+    return (
+        "Return only one JSON object matching this JSON schema, "
+        "with no other text before or after it:\n"
+        + json.dumps(schema.model_json_schema())
+    )
+
+
+def call_llm_json(
+    system: str,
+    user: str,
+    schema: type[T],
+    providers: list[Provider] | None = None,
+    client_factory: Callable[[Provider, str], openai.OpenAI] = make_client,
+    max_attempts: int = MAX_ATTEMPTS,
+    max_tokens: int = 2048,
+) -> StructuredResponse[T]:
+    """Ask for JSON matching `schema`, validate it, retry with the error if invalid.
+
+    Args:
+        system: Role and rules for the model (the JSON rules are appended).
+        user: The request.
+        schema: Pydantic model the answer must match.
+        providers, client_factory, max_tokens: passed to `call_llm`.
+        max_attempts: Total number of LLM calls allowed (first try included).
+
+    Returns:
+        The validated object and the list of LLM calls made.
+
+    Raises:
+        StructuredOutputError: If no attempt produced valid JSON.
+        AllProvidersFailedError: If no provider could answer (from `call_llm`).
+    """
+    full_system = f"{system}\n\n{json_instructions(schema)}"
+    attempts: list[LLMResponse] = []
+    last_error: Exception | None = None
+    prompt = user
+
+    for _ in range(max_attempts):
+        answer = call_llm(full_system, prompt, providers, client_factory, max_tokens)
+        attempts.append(answer)
+        try:
+            value = schema.model_validate_json(extract_json(answer.text))
+        except (ValueError, ValidationError) as error:
+            # ValidationError is a subclass of ValueError; both are listed for clarity.
+            logger.warning("Invalid JSON from %s: %s", answer.provider, error)
+            last_error = error
+            prompt = (
+                f"{user}\n\n"
+                f"Your previous answer was:\n{answer.text}\n\n"
+                f"It is invalid:\n{error}\n\n"
+                "Answer again with one valid JSON object only."
+            )
+            continue
+        return StructuredResponse(value=value, attempts=attempts)
+
+    raise StructuredOutputError(
+        f"No valid JSON after {max_attempts} attempts. Last error: {last_error}"
     )
