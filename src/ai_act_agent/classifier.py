@@ -43,6 +43,9 @@ CORE_REFERENCES = [
     "Article 50",
 ]
 TEXT_VERSION = "consolidated text of 27 July 2026 (Regulation (EU) 2024/1689)"
+# 7 checks with quotes and reasoning: usually ~900 tokens, but measured once
+# above 2,048 (answer cut, evaluation case t20).
+CLASSIFY_MAX_TOKENS = 4096
 
 
 class Check(BaseModel):
@@ -193,7 +196,13 @@ def classify(
         **llm_options: Passed to `call_llm_json` (providers, client_factory...).
     """
     user = f"{build_legal_context(texts)}\n\n## AI system to classify\n{description}"
-    result = call_llm_json(SYSTEM_PROMPT, user, ClassificationChecks, **llm_options)
+    result = call_llm_json(
+        SYSTEM_PROMPT,
+        user,
+        ClassificationChecks,
+        max_tokens=CLASSIFY_MAX_TOKENS,
+        **llm_options,
+    )
     level, transparency = decide_risk_level(result.value)
     return Classification(
         risk_level=level,

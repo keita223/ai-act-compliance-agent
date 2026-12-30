@@ -214,8 +214,9 @@ def test_paragraph_assessments_belong_to_their_article(monkeypatch) -> None:
     assert refs == ["Article 26(2)", "Article 26(11)", "Article 4"]  # research order
 
 
-def test_status_written_as_null_text_is_accepted() -> None:
+@pytest.mark.parametrize("written", ["null", "None", "not_applicable", "N/A", ""])
+def test_status_written_as_text_means_no_status(written) -> None:
     parsed = ObligationAssessment.model_validate(
-        {**assessment(applicability="not_applicable").model_dump(), "status": "null"}
+        {**assessment(applicability="not_applicable").model_dump(), "status": written}
     )
     assert parsed.status is None

@@ -53,8 +53,12 @@ class ObligationAssessment(BaseModel):
     @field_validator("status", mode="before")
     @classmethod
     def null_text_means_none(cls, value: object) -> object:
-        """Small models sometimes write the text "null" instead of null."""
-        if isinstance(value, str) and value.strip().lower() in ("", "null", "none"):
+        """Small models sometimes write "null" (text) or "not_applicable" here.
+
+        Both mean "no status": a not applicable provision has none.
+        """
+        no_status = ("", "null", "none", "not_applicable", "n/a")
+        if isinstance(value, str) and value.strip().lower() in no_status:
             return None
         return value
 
