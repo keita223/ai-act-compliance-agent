@@ -167,3 +167,10 @@ def test_classify_asks_for_enough_tokens(monkeypatch) -> None:
     with pytest.raises(RuntimeError):
         classifier.classify("A tool.", {}, providers=["x"])
     assert seen["max_tokens"] == classifier.CLASSIFY_MAX_TOKENS == 4096
+
+
+def test_reasoning_comes_before_the_answer_in_the_schema() -> None:
+    """The model writes fields in schema order: reason first, answer last."""
+    fields = list(Check.model_json_schema()["properties"])
+    assert fields.index("reasoning") < fields.index("applies")
+    assert fields[-1] == "applies"
