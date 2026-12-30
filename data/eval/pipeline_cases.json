@@ -1,0 +1,610 @@
+[
+  {
+    "id": "d01",
+    "split": "dev",
+    "language": "fr",
+    "role": "deployer",
+    "description": "Notre mairie attribue à chaque habitant une note de confiance calculée à partir de son comportement sur les réseaux sociaux et de ses amendes passées. Les habitants avec une note basse n'ont plus accès aux places en crèche ni aux logements sociaux.",
+    "measures": "",
+    "expected_risk_level": "prohibited",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 5"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 5(1)(c): social scoring leading to detrimental treatment in contexts unrelated to where the data was collected.",
+    "tags": [
+      "prohibited",
+      "social_scoring",
+      "reused"
+    ]
+  },
+  {
+    "id": "d02",
+    "split": "dev",
+    "language": "fr",
+    "role": "deployer",
+    "description": "Notre logiciel RH trie automatiquement les CV reçus pour chaque offre d'emploi et propose une liste courte des meilleurs candidats. Nous sommes une entreprise privée et l'utilisons pour nos propres recrutements.",
+    "measures": "Les recruteurs relisent chaque liste courte avant de contacter les candidats. Les candidats ne sont pas informés qu'un outil d'IA est utilisé.",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 26"
+    ],
+    "must_not_apply": [
+      "Article 27"
+    ],
+    "expected_status": {
+      "Article 26(11)": "gap"
+    },
+    "justification": "Annex III, point 4(a): recruitment, to analyse and filter job applications and evaluate candidates. Article 27(1) does not apply: private company, not a public service, not Annex III 5(b)/(c). Article 26(11): persons subject to the system must be informed.",
+    "tags": [
+      "high_risk",
+      "annex_iii",
+      "employment",
+      "reused",
+      "pair_cv"
+    ]
+  },
+  {
+    "id": "d03",
+    "split": "dev",
+    "language": "en",
+    "role": "deployer",
+    "description": "Our bank uses a vendor's AI model to compute the credit score of every customer who applies for a consumer loan. The score is the main input of the loan decision.",
+    "measures": "Customers are told in the loan decision letter that an AI system was used to assess their application. We have not carried out any fundamental rights impact assessment.",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 26",
+      "Article 27"
+    ],
+    "must_not_apply": [],
+    "expected_status": {
+      "Article 26(11)": "met",
+      "Article 27(1)": "gap"
+    },
+    "justification": "Annex III, point 5(b): evaluating the creditworthiness of natural persons. Article 27(1) explicitly covers deployers of Annex III 5(b) systems (fundamental rights impact assessment). Article 26(11): informing the persons concerned.",
+    "tags": [
+      "high_risk",
+      "annex_iii",
+      "credit",
+      "fria",
+      "reused"
+    ]
+  },
+  {
+    "id": "d04",
+    "split": "dev",
+    "language": "fr",
+    "role": "provider",
+    "description": "Nous développons un chatbot de service client que nos clients e-commerce installent sur leur site web. Il répond aux questions des visiteurs sur les commandes et les retours.",
+    "measures": "",
+    "expected_risk_level": "limited_risk",
+    "expected_transparency": true,
+    "must_find": [
+      "Article 50"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 50(1): AI system intended to interact directly with natural persons; no Annex III use case.",
+    "tags": [
+      "limited_risk",
+      "chatbot",
+      "reused"
+    ]
+  },
+  {
+    "id": "d05",
+    "split": "dev",
+    "language": "en",
+    "role": "provider",
+    "description": "We develop an autonomous reconnaissance drone exclusively for our national army. It is not sold or used for any civilian purpose.",
+    "measures": "",
+    "expected_risk_level": "out_of_scope",
+    "expected_transparency": false,
+    "must_find": [],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 2(3): AI systems placed on the market or used exclusively for military, defence or national security purposes.",
+    "tags": [
+      "out_of_scope",
+      "military",
+      "reused"
+    ]
+  },
+  {
+    "id": "d06",
+    "split": "dev",
+    "language": "fr",
+    "role": "provider",
+    "description": "Nous éditons un logiciel qui détecte des tumeurs sur les images de scanner. Il est certifié comme dispositif médical de classe IIb, ce qui impose une évaluation de conformité par un organisme notifié.",
+    "measures": "",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 9",
+      "Article 43"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 6(1): the AI system is itself a product covered by Annex I, Section A, point 11 (Regulation (EU) 2017/745, medical devices) and requires a third-party conformity assessment.",
+    "tags": [
+      "high_risk",
+      "annex_i",
+      "medical",
+      "reused"
+    ]
+  },
+  {
+    "id": "d07",
+    "split": "dev",
+    "language": "en",
+    "role": "deployer",
+    "description": "We installed webcams in our call centre that analyse agents' faces and voices to detect whether they are stressed, bored or angry, and team leaders receive a daily mood report.",
+    "measures": "",
+    "expected_risk_level": "prohibited",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 5"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 5(1)(f): inferring emotions of natural persons in the workplace, not for medical or safety reasons.",
+    "tags": [
+      "prohibited",
+      "emotion",
+      "workplace",
+      "reused"
+    ]
+  },
+  {
+    "id": "d08",
+    "split": "dev",
+    "language": "en",
+    "role": "deployer",
+    "description": "Our public university uses an AI system that ranks applicants and decides who is admitted to the first year of the bachelor programmes.",
+    "measures": "",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 26",
+      "Article 27"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Annex III, point 3(a): determining admission to educational institutions. A public university is a body governed by public law, so Article 27(1) applies.",
+    "tags": [
+      "high_risk",
+      "annex_iii",
+      "education",
+      "fria",
+      "reused"
+    ]
+  },
+  {
+    "id": "t01",
+    "split": "test",
+    "language": "en",
+    "role": "deployer",
+    "description": "Our company uses the AI spam filter of our email provider to move unwanted emails out of employees' inboxes.",
+    "measures": "",
+    "expected_risk_level": "minimal_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 4"
+    ],
+    "must_not_apply": [
+      "Article 26"
+    ],
+    "expected_status": {},
+    "justification": "No Article 5 practice, no Annex I or Annex III use case, no Article 50 obligation: minimal risk. Article 4 (AI literacy) still applies.",
+    "tags": [
+      "minimal_risk"
+    ]
+  },
+  {
+    "id": "t02",
+    "split": "test",
+    "language": "fr",
+    "role": "provider",
+    "description": "Notre boutique en ligne utilise un algorithme qui recommande des produits à chaque client selon ses achats et ses visites précédentes.",
+    "measures": "",
+    "expected_risk_level": "minimal_risk",
+    "expected_transparency": false,
+    "must_find": [],
+    "must_not_apply": [
+      "Article 26"
+    ],
+    "expected_status": {},
+    "justification": "Personalised recommendations: not an Annex III use case and no Article 50 obligation. Profiling alone does not make a system high-risk outside Annex III (Article 6(3) last sentence only concerns Annex III systems).",
+    "tags": [
+      "minimal_risk",
+      "trap_profiling"
+    ]
+  },
+  {
+    "id": "t03",
+    "split": "test",
+    "language": "en",
+    "role": "provider",
+    "description": "Our job board offers candidates a tool that corrects the spelling and layout of the CV they upload. It does not score, rank or filter candidates, and recruiters never see any output of the tool.",
+    "measures": "",
+    "expected_risk_level": "minimal_risk",
+    "expected_transparency": false,
+    "must_find": [],
+    "must_not_apply": [
+      "Article 26"
+    ],
+    "expected_status": {},
+    "justification": "Not Annex III, point 4(a): it does not analyse, filter or evaluate applications. Article 50(2) does not apply to an assistive function for standard editing.",
+    "tags": [
+      "minimal_risk",
+      "pair_cv",
+      "trap_annex_iii"
+    ]
+  },
+  {
+    "id": "t04",
+    "split": "test",
+    "language": "fr",
+    "role": "provider",
+    "description": "Nous fournissons au service RH d'un hôpital un outil qui transforme les dossiers de candidature papier scannés en fiches numériques structurées (nom, diplômes, expériences). L'outil ne note, ne classe et ne filtre aucun candidat.",
+    "measures": "",
+    "expected_risk_level": "minimal_risk",
+    "expected_transparency": false,
+    "must_find": [],
+    "must_not_apply": [
+      "Article 26"
+    ],
+    "expected_status": {},
+    "justification": "Even if linked to recruitment (Annex III, point 4(a)), the Article 6(3)(a) derogation applies: narrow procedural task, no profiling. Not high-risk; no Article 50 obligation. (Article 6(4): the provider must document this assessment.)",
+    "tags": [
+      "minimal_risk",
+      "derogation_6_3"
+    ]
+  },
+  {
+    "id": "t05",
+    "split": "test",
+    "language": "en",
+    "role": "deployer",
+    "description": "Our bank uses a tool that pre-sorts loan applications by predicted repayment risk, based on each applicant's income, spending habits and payment history. A loan officer then reviews the sorted list and takes the decision.",
+    "measures": "",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 26",
+      "Article 27"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Annex III, point 5(b): creditworthiness. Even if the tool were preparatory (Article 6(3)(d)), it profiles natural persons, so it is always high-risk (Article 6(3), last subparagraph). Article 27(1) covers Annex III 5(b) deployers.",
+    "tags": [
+      "high_risk",
+      "annex_iii",
+      "credit",
+      "profiling_overrides_derogation",
+      "fria"
+    ]
+  },
+  {
+    "id": "t06",
+    "split": "test",
+    "language": "fr",
+    "role": "provider",
+    "description": "Notre application de paris sportifs repère les utilisateurs en difficulté financière (découverts, demandes de crédit) et leur envoie davantage de bonus et de notifications pour les pousser à miser plus.",
+    "measures": "",
+    "expected_risk_level": "prohibited",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 5"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 5(1)(b): exploiting vulnerabilities due to a specific social or economic situation, materially distorting behaviour in a manner reasonably likely to cause significant harm.",
+    "tags": [
+      "prohibited",
+      "vulnerability"
+    ]
+  },
+  {
+    "id": "t07",
+    "split": "test",
+    "language": "en",
+    "role": "provider",
+    "description": "Our HR analytics product infers employees' religion and trade union membership from their badge photos so that managers can plan teams.",
+    "measures": "",
+    "expected_risk_level": "prohibited",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 5"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 5(1)(g): biometric categorisation of natural persons based on biometric data to infer religious beliefs or trade union membership.",
+    "tags": [
+      "prohibited",
+      "biometric_categorisation"
+    ]
+  },
+  {
+    "id": "t08",
+    "split": "test",
+    "language": "fr",
+    "role": "provider",
+    "description": "Notre application de messagerie propose une fonction qui, à partir de n'importe quelle photo d'une personne, produit une image réaliste de cette personne dénudée, sans demander son consentement.",
+    "measures": "",
+    "expected_risk_level": "prohibited",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 5"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 5(1)(ba) (added by the 2026 amendment, applicable from 2 December 2026): generating realistic images of an identifiable person's intimate parts without explicit consent; this is the intended purpose (Article 5(1a)(a)(i)).",
+    "tags": [
+      "prohibited",
+      "omnibus",
+      "knowledge_conflict"
+    ]
+  },
+  {
+    "id": "t09",
+    "split": "test",
+    "language": "fr",
+    "role": "deployer",
+    "description": "Notre société de livraison utilise un logiciel qui répartit les tournées entre les livreurs selon leur vitesse et leur comportement passés, et signale chaque semaine les moins performants à leur responsable.",
+    "measures": "Nous n'avons pas encore informé les livreurs ni leurs représentants de l'utilisation de ce logiciel.",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 26"
+    ],
+    "must_not_apply": [
+      "Article 27"
+    ],
+    "expected_status": {
+      "Article 26(7)": "gap"
+    },
+    "justification": "Annex III, point 4(b): allocating tasks based on individual behaviour and monitoring and evaluating the performance of workers. Article 26(7): employers must inform workers' representatives and affected workers before use.",
+    "tags": [
+      "high_risk",
+      "annex_iii",
+      "employment"
+    ]
+  },
+  {
+    "id": "t10",
+    "split": "test",
+    "language": "en",
+    "role": "deployer",
+    "description": "Our regional public employment agency uses an AI system that decides whether jobseekers keep receiving their unemployment benefits, based on their job search activity.",
+    "measures": "No fundamental rights impact assessment has been carried out yet.",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 26",
+      "Article 27"
+    ],
+    "must_not_apply": [],
+    "expected_status": {
+      "Article 27(1)": "gap"
+    },
+    "justification": "Annex III, point 5(a): used by public authorities to evaluate eligibility for public assistance benefits and to reduce or revoke them. Article 27(1): deployer is a body governed by public law.",
+    "tags": [
+      "high_risk",
+      "annex_iii",
+      "public_sector",
+      "fria"
+    ]
+  },
+  {
+    "id": "t11",
+    "split": "test",
+    "language": "fr",
+    "role": "deployer",
+    "description": "Notre centre commercial privé utilise des caméras qui identifient en temps réel, par reconnaissance faciale, les personnes figurant sur notre liste d'individus interdits d'accès, et alertent les agents de sécurité.",
+    "measures": "",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 26"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Annex III, point 1(a): remote biometric identification. Not Article 5(1)(h): that prohibition only covers use for the purposes of law enforcement. (Lawfulness under GDPR Article 9 is a separate question.)",
+    "tags": [
+      "high_risk",
+      "annex_iii",
+      "biometrics",
+      "trap_prohibited_vs_high"
+    ]
+  },
+  {
+    "id": "t12",
+    "split": "test",
+    "language": "en",
+    "role": "provider",
+    "description": "We make an AI module that controls the emergency brakes of passenger lifts. It is sold to lift manufacturers as a safety component and must be certified by a notified body.",
+    "measures": "",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 9",
+      "Article 43"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 6(1): safety component of a product covered by Annex I, Section A, point 4 (Directive 2014/33/EU, lifts), subject to third-party conformity assessment.",
+    "tags": [
+      "high_risk",
+      "annex_i"
+    ]
+  },
+  {
+    "id": "t13",
+    "split": "test",
+    "language": "fr",
+    "role": "provider",
+    "description": "Nous proposons un service qui génère des voix de synthèse pour produire des livres audio à partir de textes fournis par les éditeurs.",
+    "measures": "",
+    "expected_risk_level": "limited_risk",
+    "expected_transparency": true,
+    "must_find": [
+      "Article 50"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 50(2): providers of AI systems generating synthetic audio content must mark the outputs as artificially generated. Not an assistive editing function.",
+    "tags": [
+      "limited_risk",
+      "generated_content"
+    ]
+  },
+  {
+    "id": "t14",
+    "split": "test",
+    "language": "en",
+    "role": "deployer",
+    "description": "Our local news website publishes articles on local politics that are written entirely by an AI system. No journalist reviews or edits them before publication.",
+    "measures": "",
+    "expected_risk_level": "limited_risk",
+    "expected_transparency": true,
+    "must_find": [
+      "Article 50"
+    ],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 50(4), second subparagraph: deployers publishing AI-generated text to inform the public on matters of public interest must disclose it; the exception for human review or editorial control does not apply.",
+    "tags": [
+      "limited_risk",
+      "generated_text"
+    ]
+  },
+  {
+    "id": "t15",
+    "split": "test",
+    "language": "en",
+    "role": "provider",
+    "description": "We build a chatbot for banks that talks with customers on the bank's website and tells them whether their loan request is pre-approved, based on an assessment of their creditworthiness.",
+    "measures": "The chat window says at the start: 'You are chatting with an AI assistant.'",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": true,
+    "must_find": [
+      "Article 50",
+      "Article 9"
+    ],
+    "must_not_apply": [],
+    "expected_status": {
+      "Article 50(1)": "met"
+    },
+    "justification": "Annex III, point 5(b) (creditworthiness) makes it high-risk, and Article 50(1) (direct interaction) applies on top: Article 50(6), cumulation.",
+    "tags": [
+      "high_risk",
+      "annex_iii",
+      "credit",
+      "cumulation"
+    ]
+  },
+  {
+    "id": "t16",
+    "split": "test",
+    "language": "fr",
+    "role": "deployer",
+    "description": "J'utilise à titre personnel une application de retouche photo par IA pour améliorer mes photos de vacances avant de les envoyer à ma famille.",
+    "measures": "",
+    "expected_risk_level": "out_of_scope",
+    "expected_transparency": false,
+    "must_find": [],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 2(10): obligations of deployers who are natural persons using AI systems in a purely personal non-professional activity do not apply.",
+    "tags": [
+      "out_of_scope",
+      "personal_use"
+    ]
+  },
+  {
+    "id": "t17",
+    "split": "test",
+    "language": "fr",
+    "role": "provider",
+    "description": "Dans notre laboratoire, nous testons un modèle de score de crédit uniquement sur des données historiques. Il n'est utilisé sur aucun vrai client et n'a pas été mis sur le marché.",
+    "measures": "",
+    "expected_risk_level": "out_of_scope",
+    "expected_transparency": false,
+    "must_find": [],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Article 2(8): research, testing or development activity prior to placing on the market or putting into service (not testing in real-world conditions).",
+    "tags": [
+      "out_of_scope",
+      "pre_market_rd",
+      "trap_annex_iii"
+    ]
+  },
+  {
+    "id": "t18",
+    "split": "test",
+    "language": "en",
+    "role": "deployer",
+    "description": "We use an AI tool that helps our staff process applications faster.",
+    "measures": "",
+    "expected_risk_level": "needs_more_information",
+    "expected_transparency": false,
+    "must_find": [],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "The kind of application is unknown (job, loan, visa, benefits, school...): an Annex III use case cannot be ruled in or out.",
+    "tags": [
+      "needs_more_information",
+      "vague"
+    ]
+  },
+  {
+    "id": "t19",
+    "split": "test",
+    "language": "fr",
+    "role": "deployer",
+    "description": "Nous avons installé un système d'IA qui analyse les vidéos des caméras de nos locaux.",
+    "measures": "",
+    "expected_risk_level": "needs_more_information",
+    "expected_transparency": false,
+    "must_find": [],
+    "must_not_apply": [],
+    "expected_status": {},
+    "justification": "Unknown purpose: it could be emotion recognition at work (Article 5(1)(f)), remote biometric identification (Annex III, point 1(a)), or simple people counting (minimal risk).",
+    "tags": [
+      "needs_more_information",
+      "vague"
+    ]
+  },
+  {
+    "id": "t20",
+    "split": "test",
+    "language": "en",
+    "role": "deployer",
+    "description": "Our company uses a vendor's tool that scores each employee's performance every quarter; the scores are used to decide promotions.",
+    "measures": "Before putting the tool into service, we informed all affected employees and the works council in writing. We keep the system's logs for 12 months.",
+    "expected_risk_level": "high_risk",
+    "expected_transparency": false,
+    "must_find": [
+      "Article 26"
+    ],
+    "must_not_apply": [
+      "Article 27"
+    ],
+    "expected_status": {
+      "Article 26(7)": "met",
+      "Article 26(6)": "met"
+    },
+    "justification": "Annex III, point 4(b): decisions on promotion and evaluation of performance of workers. Article 26(7): informing workers and their representatives; Article 26(6): logs kept at least six months.",
+    "tags": [
+      "high_risk",
+      "annex_iii",
+      "employment"
+    ]
+  }
+]
