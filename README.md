@@ -6,7 +6,7 @@ A multi-agent system that helps analyze whether an AI system complies with the E
 
 ## Status
 
-🚧 **Work in progress.** The data pipeline, the evaluated retrieval layer, the MCP server and the LangGraph multi-agent pipeline are done; the evaluation on annotated cases is next. See the [roadmap](#roadmap).
+🚧 **Work in progress.** The data pipeline, the evaluated retrieval layer, the MCP server, the LangGraph multi-agent pipeline and its [evaluation](#evaluation) are done; the API, demo UI and deployment are next. See the [roadmap](#roadmap).
 
 ## What it will do
 
@@ -62,7 +62,8 @@ ai-act-compliance-agent/
 ├── data/
 │   ├── raw/            # official EUR-Lex HTML + manifest (URL, SHA-256, date)
 │   ├── processed/      # articles, annexes, chunks (JSON) and FAISS index
-│   └── eval/           # annotated retrieval questions and results
+│   └── eval/           # annotated retrieval questions, pipeline cases and results
+├── docs/               # evaluation report
 ├── src/ai_act_agent/   # application package
 ├── tests/              # pytest tests
 ├── .env.example        # template for local secrets
@@ -166,6 +167,21 @@ uv run python -m ai_act_agent.pipeline "Our HR software ranks job applicants' CV
 
 It prints the Markdown report and the LLM usage per node (calls, tokens, latency). A full audit takes about 30 to 50 seconds on free tiers.
 
+## Evaluation
+
+28 annotated cases (8 dev, 20 held-out test), model pinned to `gemini-3.5-flash-lite`, 3 full runs of the same code. Full method, per-run tables and known errors: [docs/EVALUATION.md](docs/EVALUATION.md).
+
+| Test split (20 cases, 3 runs) | Result |
+|---|---|
+| Risk level accuracy | **95%** mean (90% / 100% / 95%) |
+| Risky systems rated as less risky | **0** / 60 |
+| Cited references that do not exist in the Act | **0** / 3,929 |
+| Gap reported as met (false reassurance) | **0** |
+| Latency per audit (LLM time) | p50 22.5 s, p95 54.6 s |
+| Estimated cost per audit (paid-tier price, 2027-01-01) | ≈ $0.02 (actual: $0, free tier) |
+
+One change to the classifier's JSON schema, asking for the reasoning before the answer, raised test accuracy from 80% to 90% in a before/after comparison with pre-registered criteria.
+
 ## Roadmap
 
 - [x] Project setup: uv, `src` layout, pytest, ruff, pre-commit, secrets handling
@@ -173,5 +189,5 @@ It prints the Markdown report and the LLM usage per node (calls, tokens, latency
 - [x] Retrieval: embeddings, vector index, search evaluation
 - [x] MCP server exposing the tools
 - [x] LangGraph multi-agent pipeline
-- [ ] Evaluation on annotated cases and citation guardrail
+- [x] Evaluation on annotated cases and citation guardrail
 - [ ] API, demo UI, Docker, CI/CD and Cloud Run deployment

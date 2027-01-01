@@ -60,6 +60,14 @@ def test_parse_reference(raw, anchor, subpoints) -> None:
         ("Article 5(1), point (ba)", "exists"),  # added by the 2026 amendment
         ("Annex III, point 1(c)", "exists"),
         ("Article 6(1) and Annex I, Section A, point 4", "exists"),
+        # Article 3 has points, not paragraphs: "(49)" is a sub-point.
+        ("Article 3(49)(c)", "exists"),
+        ("Article 3(99)", "bad_subpoint"),
+        # Article 5 has paragraphs: "(9)" is a missing paragraph.
+        ("Article 5(9)", "unknown"),
+        # Only the points of a section are indexed, the section itself exists.
+        ("Annex I, Section A", "exists"),
+        ("Annex I, Section Z", "unknown"),
         ("Article 5(1), point (z)", "bad_subpoint"),
         ("Article 999", "unknown"),
         ("Article 5(9)", "unknown"),

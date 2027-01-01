@@ -130,10 +130,25 @@ def check_reference(raw: str, texts: dict[str, ReferenceText]) -> ReferenceStatu
         statuses = [check_reference(part, texts) for part in parts]
         return next((s for s in statuses if s != "exists"), "exists")
     parsed = parse_reference(raw)
-    if parsed.anchor not in texts:
-        return "unknown"
-    text = texts[parsed.anchor]["text"]
-    for subpoint in parsed.subpoints:
+    anchor, subpoints = parsed.anchor, parsed.subpoints
+    if anchor not in texts:
+        document = document_reference(anchor)
+        has_paragraphs = any(key.startswith(document + "(") for key in texts)
+        # "Article 3(49)(c)": Article 3 has points, not paragraphs, so "(49)"
+        # is a sub-point of the whole article.
+        if (
+            anchor.startswith(document + "(")
+            and document in texts
+            and not has_paragraphs
+        ):
+            anchor, subpoints = document, (anchor[len(document) :], *subpoints)
+        # "Annex I, Section A": only the points of the section are indexed.
+        elif not subpoints and any(key.startswith(anchor + ",") for key in texts):
+            return "exists"
+        else:
+            return "unknown"
+    text = texts[anchor]["text"]
+    for subpoint in subpoints:
         if subpoint not in text:  # e.g. "(c)" must appear in the anchor text
             return "bad_subpoint"
     return "exists"
