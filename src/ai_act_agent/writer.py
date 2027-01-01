@@ -13,6 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from ai_act_agent.auditor import Audit, ObligationAssessment
+from ai_act_agent.citations import check_quote, cites_only_real_references
 from ai_act_agent.classifier import TEXT_VERSION, Classification, RiskLevel
 from ai_act_agent.disclaimer import LEGAL_DISCLAIMER
 from ai_act_agent.llm import (
@@ -21,6 +22,7 @@ from ai_act_agent.llm import (
     StructuredOutputError,
     call_llm_json,
 )
+from ai_act_agent.references import ReferenceText
 from ai_act_agent.researcher import Role
 
 GENERIC_ACTION = "Review this provision and put in place measures that meet it."
@@ -31,6 +33,10 @@ NO_GAP_SUMMARY = (
     "is compliant: answer the questions below to complete the analysis."
 )
 NONE = "None."
+# A legal quote reaches the report only if it is a real sentence of the cited
+# article or annex ("wrong_paragraph": same article, e.g. the condition in
+# paragraph 1 quoted for paragraph 3).
+VERIFIED_QUOTES = ("faithful", "wrong_paragraph")
 GROUPS = ("gap", "unknown", "met", "not_applicable")
 
 
@@ -151,6 +157,15 @@ def keep_valid_recommendations(
     return actions
 
 
+def verified_quote(
+    quote: str | None, reference: str, texts: dict[str, ReferenceText]
+) -> str | None:
+    """The quote if it is really in the Act for that reference, else None."""
+    if quote and check_quote(quote, reference, texts) in VERIFIED_QUOTES:
+        return quote
+    return None
+
+
 def classifier_questions(classification: Classification) -> list[OpenQuestion]:
     """Questions the classifier could not answer (e.g. needs more information)."""
     if classification.checks is None:  # built by hand in some tests
@@ -199,9 +214,13 @@ def write_report(
     classification: Classification,
     audit: Audit,
     role: Role,
+    texts: dict[str, ReferenceText],
     **llm_options,
 ) -> Writing:
     """Build the report: facts from the code, wording of the actions from the LLM.
+
+    `texts` (the consolidated Act) is the citation guardrail: legal quotes are
+    checked, and LLM text citing a reference that does not exist is replaced.
 
     Steps:
         1. Split the assessments with `split_assessments`.
@@ -229,9 +248,15 @@ def write_report(
         if result is not None:
             attempts = result.attempts
             summary = result.value.summary.strip() or GENERIC_SUMMARY
-            actions = keep_valid_recommendations(
-                result.value, [gap.reference for gap in gaps]
-            )
+            if not cites_only_real_references(summary, texts):
+                summary = GENERIC_SUMMARY  # citation guardrail
+            actions = {
+                reference: action
+                for reference, action in keep_valid_recommendations(
+                    result.value, [gap.reference for gap in gaps]
+                ).items()
+                if cites_only_real_references(action, texts)  # citation guardrail
+            }
 
     report = Report(
         risk_level=classification.risk_level,
@@ -266,7 +291,9 @@ def write_report(
         not_applicable=[
             ExcludedItem(
                 reference=item.reference,
-                condition_quote=item.applicability_quote,
+                condition_quote=verified_quote(
+                    item.applicability_quote, item.reference, texts
+                ),
                 reasoning=item.reasoning,
             )
             for item in groups["not_applicable"]

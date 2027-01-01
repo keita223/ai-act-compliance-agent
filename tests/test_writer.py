@@ -1,11 +1,15 @@
 """Tests for the writer: sorting, the reference guard, degradation, Markdown."""
 
+import json
+
 import pytest
 from fakes import PROVIDER_A, FakeClient, factory_for, status_error
 
 from ai_act_agent.auditor import Audit, ObligationAssessment
+from ai_act_agent.chunking import CHUNKS_FILE
 from ai_act_agent.classifier import TEXT_VERSION, Classification
 from ai_act_agent.disclaimer import LEGAL_DISCLAIMER
+from ai_act_agent.references import build_reference_texts
 from ai_act_agent.writer import (
     GENERIC_ACTION,
     GENERIC_SUMMARY,
@@ -20,6 +24,8 @@ from ai_act_agent.writer import (
     write_report,
 )
 
+# The real consolidated Act: the writer checks legal quotes against it.
+TEXTS = build_reference_texts(json.loads(CHUNKS_FILE.read_text(encoding="utf-8")))
 CLASSIFICATION = Classification("high_risk", False, None, [])
 
 
@@ -51,7 +57,9 @@ UNKNOWN = assessment("Article 26(6)", question="Are logs kept for six months?")
 EXCLUDED = assessment(
     "Article 17",
     applicability="not_applicable",
-    applicability_quote="Providers of high-risk AI systems shall...",
+    # A real sentence of Article 17(1), so the citation guardrail keeps it.
+    applicability_quote="Providers of high-risk AI systems shall put a quality "
+    "management system in place",
     status=None,
     reasoning="The user is a deployer.",
 )
@@ -132,6 +140,7 @@ def run(monkeypatch, client: FakeClient, audit: Audit):
         CLASSIFICATION,
         audit,
         "deployer",
+        TEXTS,
         providers=[PROVIDER_A],
         client_factory=factory_for({"a": client}),
     )
@@ -247,6 +256,7 @@ def test_classifier_questions_come_first(monkeypatch) -> None:
         unclear,
         make_audit(UNKNOWN),
         "deployer",
+        TEXTS,
         providers=[PROVIDER_A],
         client_factory=factory_for({"a": client}),
     ).report
@@ -256,3 +266,54 @@ def test_classifier_questions_come_first(monkeypatch) -> None:
         "Article 26(6)",
     ]
     assert report.questions[0].question == "Is it used for hiring?"  # blank dropped
+
+
+# --- citation guardrail -----------------------------------------------------------
+
+
+def test_unverified_condition_quote_is_removed(monkeypatch) -> None:
+    rewritten = EXCLUDED.model_copy(
+        update={"applicability_quote": "Providers must always have a quality system."}
+    )
+    client = FakeClient(AssertionError("no gap, no call"))
+    report = run(monkeypatch, client, make_audit(rewritten)).report
+
+    assert report.not_applicable[0].condition_quote is None
+
+
+def test_condition_from_paragraph_1_of_the_same_article_is_kept(monkeypatch) -> None:
+    paragraph_3 = EXCLUDED.model_copy(update={"reference": "Article 17(3)"})
+    report = run(monkeypatch, FakeClient("{}"), make_audit(paragraph_3)).report
+
+    assert report.not_applicable[0].condition_quote == EXCLUDED.applicability_quote
+
+
+def test_action_citing_an_invented_article_becomes_generic(monkeypatch) -> None:
+    client = FakeClient(
+        answer(("Article 26(11)", "Inform candidates, as required by Article 999."))
+    )
+    report = run(monkeypatch, client, make_audit(GAP)).report
+
+    assert report.actions[0].action == GENERIC_ACTION
+    assert report.actions[0].action_source == "generic"
+
+
+def test_action_citing_real_articles_is_kept(monkeypatch) -> None:
+    action = (
+        "Inform candidates (Article 26(11)); see also Article 35 of "
+        "Regulation (EU) 2016/679."
+    )
+    report = run(
+        monkeypatch, FakeClient(answer(("Article 26(11)", action))), make_audit(GAP)
+    ).report
+
+    assert report.actions[0].action == action
+
+
+def test_summary_citing_an_invented_article_becomes_generic(monkeypatch) -> None:
+    client = FakeClient(
+        answer(("Article 26(11)", "Inform candidates."), summary="See Article 29a.")
+    )
+    report = run(monkeypatch, client, make_audit(GAP)).report
+
+    assert report.summary == GENERIC_SUMMARY

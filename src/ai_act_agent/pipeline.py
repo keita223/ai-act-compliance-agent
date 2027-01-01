@@ -112,6 +112,7 @@ def build_graph(
             state["classification"],
             checked,
             state["role"],
+            texts,
             **llm_options,
         )
         return {"writing": writing}

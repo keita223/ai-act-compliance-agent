@@ -150,3 +150,27 @@ def test_classify_sends_the_context_and_decides_in_code(texts, monkeypatch) -> N
     assert "### Annex III —" in user_sent
     assert TEXT_VERSION in user_sent
     assert user_sent.endswith("Ranks job applicants' CVs.")
+
+
+def test_classify_asks_for_enough_tokens(monkeypatch) -> None:
+    """The checklist can exceed 2,048 tokens (measured): a larger limit is sent."""
+    import ai_act_agent.classifier as classifier
+
+    seen: dict = {}
+
+    def fake_call(system, user, schema, **options):
+        seen.update(options)
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(classifier, "call_llm_json", fake_call)
+    monkeypatch.setattr(classifier, "build_legal_context", lambda texts: "law")
+    with pytest.raises(RuntimeError):
+        classifier.classify("A tool.", {}, providers=["x"])
+    assert seen["max_tokens"] == classifier.CLASSIFY_MAX_TOKENS == 4096
+
+
+def test_reasoning_comes_before_the_answer_in_the_schema() -> None:
+    """The model writes fields in schema order: reason first, answer last."""
+    fields = list(Check.model_json_schema()["properties"])
+    assert fields.index("reasoning") < fields.index("applies")
+    assert fields[-1] == "applies"

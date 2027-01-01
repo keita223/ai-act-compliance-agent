@@ -43,19 +43,30 @@ CORE_REFERENCES = [
     "Article 50",
 ]
 TEXT_VERSION = "consolidated text of 27 July 2026 (Regulation (EU) 2024/1689)"
+# 7 checks with quotes and reasoning: usually ~900 tokens, but measured once
+# above 2,048 (answer cut, evaluation case t20).
+CLASSIFY_MAX_TOKENS = 4096
 
 
 class Check(BaseModel):
-    """The LLM's answer to one classification criterion."""
+    """The LLM's answer to one classification criterion.
 
-    applies: Answer
+    Field order matters: the model writes the JSON token by token, in this
+    order. Evidence and reasoning come first, the answer last, so the answer
+    follows the reasoning (measured on dev case d07: with "applies" first, the
+    model answered "no", then reasoned its way to "IS prohibited").
+    """
+
     reference: str | None = Field(
         description='Most precise reference, e.g. "Annex III, point 4", or null'
     )
     quote: str | None = Field(
         description="Short verbatim quote from the provided legal text, or null"
     )
-    reasoning: str = Field(description="One or two sentences")
+    reasoning: str = Field(
+        description="One or two sentences, written BEFORE deciding the answer"
+    )
+    applies: Answer = Field(description="The conclusion of the reasoning above")
 
 
 class ClassificationChecks(BaseModel):
@@ -174,7 +185,8 @@ Rules:
 - Use ONLY the legal text provided in the message ({TEXT_VERSION}).
   It may contain recent amendments: it takes precedence over what you remember.
 - For each check, give the most precise reference and a short quote copied
-  word for word from the provided text.
+  word for word from the provided text, then your reasoning, and only then
+  the answer ("applies"), which must follow from that reasoning.
 - Answer "uncertain" when the description does not allow a conclusion, and
   add the question to ask in "missing_information". Never guess.
 - Judge the system as described; do not assume extra features."""
@@ -193,7 +205,13 @@ def classify(
         **llm_options: Passed to `call_llm_json` (providers, client_factory...).
     """
     user = f"{build_legal_context(texts)}\n\n## AI system to classify\n{description}"
-    result = call_llm_json(SYSTEM_PROMPT, user, ClassificationChecks, **llm_options)
+    result = call_llm_json(
+        SYSTEM_PROMPT,
+        user,
+        ClassificationChecks,
+        max_tokens=CLASSIFY_MAX_TOKENS,
+        **llm_options,
+    )
     level, transparency = decide_risk_level(result.value)
     return Classification(
         risk_level=level,
