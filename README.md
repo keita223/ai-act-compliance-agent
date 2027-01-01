@@ -167,6 +167,23 @@ uv run python -m ai_act_agent.pipeline "Our HR software ranks job applicants' CV
 
 It prints the Markdown report and the LLM usage per node (calls, tokens, latency). A full audit takes about 30 to 50 seconds on free tiers.
 
+## HTTP API
+
+A [FastAPI](https://fastapi.tiangolo.com/) app exposes the pipeline. The embedding model and the index are loaded once at startup (about 15 seconds):
+
+```bash
+uv run fastapi dev src/ai_act_agent/api.py
+```
+
+Interactive docs: http://127.0.0.1:8000/docs.
+
+| Route | What it does |
+|---|---|
+| `GET /health` | Returns `{"status": "ok"}` (no LLM call) |
+| `POST /audit` | Body `{"description": ..., "role": "deployer", "measures": ...}`. Returns the structured report, the same report as Markdown, the LLM usage per node and the disclaimer |
+
+Invalid input returns 422. If every LLM provider fails, the API returns 503 with a generic message; the details go to the server logs only.
+
 ## Evaluation
 
 28 annotated cases (8 dev, 20 held-out test), model pinned to `gemini-3.5-flash-lite`, 3 full runs of the same code. Full method, per-run tables and known errors: [docs/EVALUATION.md](docs/EVALUATION.md).

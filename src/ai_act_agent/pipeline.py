@@ -157,6 +157,20 @@ def llm_usage(state: PipelineState) -> dict[str, dict[str, float]]:
     return usage
 
 
+def build_default_graph(**llm_options: object):
+    """Load the data, the embedding model and the FAISS index, then build the
+    graph. Slow (~20 s, the model): call it once (CLI, API startup)."""
+    chunks = json.loads(CHUNKS_FILE.read_text(encoding="utf-8"))
+    texts = build_reference_texts(chunks)
+    model = load_model()
+    index = load_index(chunks)
+
+    def search_fn(query: str) -> list[SearchResult]:
+        return search(embed_query(model, query), index, chunks, SEARCH_DEPTH)
+
+    return build_graph(texts, search_fn, **llm_options)
+
+
 def main() -> None:
     """Run the whole audit from the command line (manual check)."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -167,15 +181,7 @@ def main() -> None:
     parser.add_argument("--measures", default="", help="Measures already in place")
     args = parser.parse_args()
 
-    chunks = json.loads(CHUNKS_FILE.read_text(encoding="utf-8"))
-    texts = build_reference_texts(chunks)
-    model = load_model()
-    index = load_index(chunks)
-
-    def search_fn(query: str) -> list[SearchResult]:
-        return search(embed_query(model, query), index, chunks, SEARCH_DEPTH)
-
-    graph = build_graph(texts, search_fn)
+    graph = build_default_graph()
     state = graph.invoke(
         {"description": args.description, "role": args.role, "measures": args.measures}
     )
