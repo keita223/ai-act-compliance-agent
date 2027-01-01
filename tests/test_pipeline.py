@@ -52,7 +52,7 @@ def spies(monkeypatch):
         ran["audit"] = {"measures": measures}
         return Audit(assessments=[], attempts=[call(), call()])
 
-    def fake_write(description, classification, audit, role, **options):
+    def fake_write(description, classification, audit, role, texts, **options):
         ran["write"] = {"audit": audit}
         return fake_writing(classification)
 
