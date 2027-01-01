@@ -13,10 +13,17 @@ import logging
 from importlib.metadata import version
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field, StringConstraints
 
 from ai_act_agent.disclaimer import LEGAL_DISCLAIMER
+from ai_act_agent.limits import (
+    BUSY,
+    DemoLimits,
+    Refusal,
+    client_ip,
+    limits_from_env,
+)
 from ai_act_agent.llm import AllProvidersFailedError, StructuredOutputError
 from ai_act_agent.pipeline import build_default_graph, llm_usage
 from ai_act_agent.researcher import Role
@@ -92,8 +99,24 @@ def load_graph() -> Any:
     return build_default_graph()
 
 
+def get_limits() -> DemoLimits:
+    """The demo limits, created once at startup (tests inject their own)."""
+    return limits_from_env()
+
+
 # scope="lifespan": called once when the app starts, shared by all requests.
 Graph = Annotated[Any, Depends(load_graph, scope="lifespan")]
+Limits = Annotated[DemoLimits, Depends(get_limits, scope="lifespan")]
+
+
+def refuse(refusal: Refusal) -> HTTPException:
+    """A refusal as an HTTP error, with the Retry-After header."""
+    return HTTPException(
+        status_code=refusal.status_code,
+        detail=refusal.message,
+        headers={"Retry-After": str(refusal.retry_after_s)},
+    )
+
 
 app = FastAPI(
     title="AI Act Compliance Agent",
@@ -109,16 +132,30 @@ def health(graph: Graph) -> dict[str, str]:
 
 
 @app.post("/audit")
-def run_audit(request: AuditRequest, graph: Graph) -> AuditResponse:
+def run_audit(
+    request: AuditRequest, graph: Graph, limits: Limits, http_request: Request
+) -> AuditResponse:
     """Classify, research, audit and write the report for one AI system.
 
     Errors:
-        422: invalid request (automatic, from AuditRequest).
-        503: every LLM provider failed, or the answer never matched the
-             schema: the client may retry later.
+        422: invalid request (automatic, from AuditRequest; FastAPI checks
+             it before this function runs, so it uses no quota).
+        429: demo limit reached (per IP per hour, or per day), Retry-After.
+        503: demo busy (too many audits at once), Retry-After; or every LLM
+             provider failed / the answer never matched the schema.
     Any other exception becomes a plain 500 (FastAPI sends no traceback).
     """
+    # Busy first: a visitor must not lose an audit of their quota for that.
+    if not limits.try_start():
+        raise refuse(BUSY)
     try:
+        ip = client_ip(
+            http_request.headers.get("x-forwarded-for"),
+            http_request.client.host if http_request.client else None,
+        )
+        refusal = limits.admit(ip)
+        if refusal is not None:
+            raise refuse(refusal)
         state = graph.invoke(
             {
                 "description": request.description,
@@ -129,6 +166,8 @@ def run_audit(request: AuditRequest, graph: Graph) -> AuditResponse:
     except (AllProvidersFailedError, StructuredOutputError) as error:
         logger.exception("Audit failed on the LLM side")
         raise HTTPException(status_code=503, detail=UNAVAILABLE) from error
+    finally:  # always give the place back, even after an error
+        limits.finish()
 
     report = state["writing"].report
     return AuditResponse(

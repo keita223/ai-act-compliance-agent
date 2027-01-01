@@ -3,8 +3,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from ai_act_agent.api import UNAVAILABLE, app, load_graph
+from ai_act_agent.api import UNAVAILABLE, app, get_limits, load_graph
 from ai_act_agent.disclaimer import LEGAL_DISCLAIMER
+from ai_act_agent.limits import DemoLimits
 from ai_act_agent.llm import AllProvidersFailedError, LLMResponse
 from ai_act_agent.writer import Report, Writing
 
@@ -48,9 +49,15 @@ def graph() -> FakeGraph:
 
 
 @pytest.fixture
-def client(graph):
+def limits() -> DemoLimits:
+    return DemoLimits(per_ip_per_hour=3, per_day=100, max_concurrent=1)
+
+
+@pytest.fixture
+def client(graph, limits):
     # Set BEFORE entering TestClient: lifespan dependencies resolve at startup.
     app.dependency_overrides[load_graph] = lambda: graph
+    app.dependency_overrides[get_limits] = lambda: limits
     try:
         with TestClient(app) as test_client:
             yield test_client
@@ -119,3 +126,46 @@ def test_llm_failure_is_a_503_without_details(client) -> None:
     assert response.status_code == 503
     assert response.json() == {"detail": UNAVAILABLE}
     assert "internal.example" not in response.text
+
+
+# --- demo limits -------------------------------------------------------------
+
+
+def audit(client):
+    return client.post("/audit", json={"description": DESCRIPTION})
+
+
+def test_fourth_audit_of_an_ip_is_a_429(client) -> None:
+    assert [audit(client).status_code for _ in range(3)] == [200, 200, 200]
+    response = audit(client)
+    assert response.status_code == 429
+    assert int(response.headers["retry-after"]) > 0
+    assert "audits per hour" in response.json()["detail"]
+
+
+def test_invalid_requests_use_no_quota(client) -> None:
+    for _ in range(5):
+        assert client.post("/audit", json={"description": "short"}).status_code == 422
+    assert audit(client).status_code == 200
+
+
+def test_health_is_never_limited(client) -> None:
+    for _ in range(4):
+        audit(client)
+    assert client.get("/health").status_code == 200
+
+
+@pytest.mark.parametrize("graph", [FakeGraph(AllProvidersFailedError(SECRET))])
+def test_a_failed_audit_gives_its_place_back(client, limits) -> None:
+    assert audit(client).status_code == 503
+    assert limits.try_start() is True  # max_concurrent=1: the place is free
+
+
+def test_busy_demo_is_a_503_and_uses_no_quota(client, limits) -> None:
+    assert limits.try_start()  # another audit is running (max_concurrent=1)
+    response = audit(client)
+    assert response.status_code == 503
+    assert response.headers["retry-after"] == "60"
+    assert limits.per_ip.events == {}  # no quota used
+    limits.finish()
+    assert audit(client).status_code == 200
