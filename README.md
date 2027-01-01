@@ -184,6 +184,14 @@ Interactive docs: http://127.0.0.1:8000/docs.
 
 Invalid input returns 422. If every LLM provider fails, the API returns 503 with a generic message; the details go to the server logs only.
 
+The public demo is protected by limits, set in `.env` (see `.env.example`):
+
+- 3 audits per IP per hour;
+- 100 audits per day;
+- 2 audits at a time.
+
+A refused request gets 429 (limit reached) or 503 (busy), with a `Retry-After` header. Invalid requests use no quota, and `/health` is never limited. The counters live in memory, so they are meant for a single instance and reset when it restarts. With several instances, a shared store such as Redis would be needed.
+
 ## Evaluation
 
 28 annotated cases (8 dev, 20 held-out test), model pinned to `gemini-3.5-flash-lite`, 3 full runs of the same code. Full method, per-run tables and known errors: [docs/EVALUATION.md](docs/EVALUATION.md).
